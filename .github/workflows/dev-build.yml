@@ -1,0 +1,278 @@
+name: Development Builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COMPOSE_WEBVIEW_REPO: KRTirtho/ComposeNativeWebview
+  COMPOSE_WEBVIEW_COMMIT: b11ac748de1219f9432338c067a2c5dafef3072a
+
+jobs:
+  build-webview-natives:
+    name: WebView native libraries (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+          - name: windows-x64
+            os: windows-latest
+    steps:
+      - name: Check out ComposeNativeWebview
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.COMPOSE_WEBVIEW_REPO }}
+          ref: ${{ env.COMPOSE_WEBVIEW_COMMIT }}
+          path: compose-webview
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build Linux WebView native library
+        if: runner.os == 'Linux'
+        working-directory: compose-webview
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libcairo2-dev \
+            libsoup-3.0-dev libwebkit2gtk-4.1-dev
+          bash webview-compose/src/jvmMain/native/linux/build.sh
+
+      - name: Build Windows WebView native library
+        if: runner.os == 'Windows'
+        working-directory: compose-webview
+        shell: cmd
+        run: webview-compose\src\jvmMain\native\windows\build.bat
+
+      - name: Verify native library
+        working-directory: compose-webview
+        shell: bash
+        run: |
+          case "${{ matrix.name }}" in
+            linux-x64) files="linux-x64/libcompose_webview_linux.so" ;;
+            windows-x64) files="win32-x64/compose_webview_windows.dll win32-x64/WebView2Loader.dll" ;;
+          esac
+          for f in $files; do
+            test -f "webview-compose/src/jvmMain/resources/nucleus/native/$f" || {
+              echo "::error::Missing native library: $f"
+              exit 1
+            }
+          done
+
+      - name: Upload native libraries
+        uses: actions/upload-artifact@v7
+        with:
+          name: webview-natives-${{ matrix.name }}
+          path: compose-webview/webview-compose/src/jvmMain/resources/nucleus/native/
+          retention-days: 1
+
+  prepare-dependencies:
+    name: Publish Compose WebView dependencies
+    needs: build-webview-natives
+    runs-on: macos-latest
+    steps:
+      - name: Check out ComposeNativeWebview
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.COMPOSE_WEBVIEW_REPO }}
+          ref: ${{ env.COMPOSE_WEBVIEW_COMMIT }}
+          path: compose-webview
+
+      - name: Download Linux and Windows native libraries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: webview-natives-*
+          merge-multiple: true
+          path: compose-webview/webview-compose/src/jvmMain/resources/nucleus/native
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Publish Compose WebView to Maven Local
+        working-directory: compose-webview
+        run: |
+          chmod +x gradlew
+          ./gradlew publishToMavenLocal
+
+      - name: Verify published desktop natives
+        run: |
+          jar=$(find ~/.m2/repository/dev/nucleusframework/composewebview-jvm -name 'composewebview-jvm-*.jar' ! -name '*sources*' ! -name '*javadoc*' | head -1)
+          test -n "$jar"
+          contents=$(unzip -l "$jar")
+          for f in linux-x64/libcompose_webview_linux.so win32-x64/compose_webview_windows.dll win32-x64/WebView2Loader.dll; do
+            grep -q "nucleus/native/$f" <<< "$contents" || {
+              echo "::error::Published JVM jar is missing $f"
+              exit 1
+            }
+          done
+
+      - name: Upload Maven Local repository
+        uses: actions/upload-artifact@v7
+        with:
+          name: maven-local
+          path: ~/.m2/repository/
+          retention-days: 1
+
+  build-android:
+    name: Android APK
+    needs: prepare-dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download Maven Local repository
+        uses: actions/download-artifact@v8
+        with:
+          name: maven-local
+          path: ~/.m2/repository/
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build stable debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :composeApp:assembleStableDebug --no-daemon --max-workers=2
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotube-android-debug
+          path: composeApp/build/outputs/apk/stable/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  build-linux:
+    name: Linux desktop packages
+    needs: prepare-dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm fuse build-essential zlib1g-dev patchelf zstd
+
+      - name: Download Maven Local repository
+        uses: actions/download-artifact@v8
+        with:
+          name: maven-local
+          path: ~/.m2/repository/
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Package Linux DEB, RPM and AppImage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :composeApp:packageGraalvmDeb :composeApp:packageGraalvmRpm \
+            :composeApp:packageGraalvmAppImage -PappImage=true -Pnightly=false --no-daemon --max-workers=2
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotube-linux-x86_64
+          path: |
+            composeApp/build/compose/binaries/main/graalvm-deb/*.deb
+            composeApp/build/compose/binaries/main/graalvm-rpm/*.rpm
+            composeApp/build/compose/binaries/main/**/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+
+  build-windows:
+    name: Windows desktop installer
+    needs: prepare-dependencies
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download Maven Local repository
+        uses: actions/download-artifact@v8
+        with:
+          name: maven-local
+          path: ~/.m2/repository/
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Package Windows installer
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .\gradlew.bat :composeApp:packageGraalvmExe -Pnightly=false --no-daemon --max-workers=2
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotube-windows-x86_64
+          path: composeApp/build/compose/binaries/main/graalvm-exe/*.exe
+          if-no-files-found: error
+          retention-days: 14
