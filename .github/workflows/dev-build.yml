@@ -172,7 +172,7 @@ jobs:
       - name: Build stable debug APK
         run: |
           chmod +x gradlew
-          ./gradlew :composeApp:assembleStableDebug --no-daemon --max-workers=2
+          ./gradlew :composeApp:assembleStableDebug --no-daemon --max-workers=2 --stacktrace
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7
@@ -222,7 +222,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :composeApp:packageGraalvmDeb :composeApp:packageGraalvmRpm \
-            :composeApp:packageGraalvmAppImage -PappImage=true -Pnightly=false --no-daemon --max-workers=2
+            :composeApp:packageGraalvmAppImage -PappImage=true -Pnightly=false --no-daemon --max-workers=2 --stacktrace
 
       - name: Upload Linux packages
         uses: actions/upload-artifact@v7
@@ -267,7 +267,7 @@ jobs:
       - name: Package Windows installer
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: .\gradlew.bat :composeApp:packageGraalvmExe -Pnightly=false --no-daemon --max-workers=2
+        run: .\gradlew.bat :composeApp:packageGraalvmExe -Pnightly=false --no-daemon --max-workers=2 --stacktrace
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v7
