@@ -166,8 +166,19 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Record toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+          java -version
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Clean Rust build outputs
+        run: rm -rf composeApp/target
 
       - name: Build stable debug APK
         run: |
@@ -213,8 +224,19 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Record toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+          java -version
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Clean Rust build outputs
+        run: rm -rf composeApp/target
 
       - name: Package Linux DEB, RPM and AppImage
         env:
@@ -258,8 +280,20 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Record toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+          java -version
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Clean Rust build outputs
+        shell: pwsh
+        run: Remove-Item -Recurse -Force composeApp/target -ErrorAction SilentlyContinue
 
       - name: Set up MSVC
         uses: ilammy/msvc-dev-cmd@v1
