@@ -436,6 +436,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accent_color => 'Cor de Destaque';
 
   @override
+  String get spotube_plus_brand_identity => 'Spotube Plus · Midnight Green';
+
+  @override
+  String get spotube_plus_brand_identity_description =>
+      'Emerald remains the brand accent for navigation.';
+
+  @override
+  String get interface_density => 'Interface Density';
+
+  @override
+  String get interface_density_description =>
+      'Choose the spacing and size of cards and lists.';
+
+  @override
+  String get comfortable => 'Comfortable';
+
+  @override
   String get sync_album_color => 'Sincronizar cor do álbum';
 
   @override

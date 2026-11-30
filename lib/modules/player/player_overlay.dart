@@ -22,7 +22,7 @@ class PlayerOverlay extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final playlist = ref.watch(audioPlayerProvider);
-    final canShow = playlist.activeTrack != null;
+    final canShow = playlist.activeQueueItem != null;
 
     final screenSize = MediaQuery.sizeOf(context);
 

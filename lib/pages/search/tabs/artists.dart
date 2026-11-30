@@ -5,6 +5,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:spotube/collections/fake.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/fallbacks/error_box.dart';
 import 'package:spotube/components/waypoint.dart';
 import 'package:spotube/extensions/constrains.dart';
@@ -42,15 +43,26 @@ class SearchPageArtistsTab extends HookConsumerWidget {
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
         child: LayoutBuilder(builder: (context, constrains) {
+          final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+          final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
+          final gridWidth = (constrains.maxWidth -
+                  2 * SpotubePlusTheme.pageGutter * spacingScale)
+              .clamp(1.0, double.infinity)
+              .toDouble();
+          final maxCrossAxisExtent =
+              gridWidth < 2 * 180 * densityScale + 20 * spacingScale
+                  ? gridWidth
+                  : 200 * densityScale;
+
           if (searchArtistsSnapshot.hasValue && searchArtists.isEmpty) {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 10,
+                spacing: SpotubePlusTheme.tileGap * spacingScale,
                 children: [
                   Undraw(
-                    height: 200 * context.theme.scaling,
+                    height: 200 * context.theme.scaling * densityScale,
                     illustration: UndrawIllustration.taken,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -64,13 +76,15 @@ class SearchPageArtistsTab extends HookConsumerWidget {
           }
 
           return GridView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(
+              SpotubePlusTheme.pageGutter * spacingScale,
+            ),
             itemCount: searchArtists.length + 1,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 200,
-              mainAxisExtent: constrains.smAndDown ? 225 : 250,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
+              maxCrossAxisExtent: maxCrossAxisExtent,
+              mainAxisExtent: (constrains.smAndDown ? 225 : 250) * densityScale,
+              crossAxisSpacing: SpotubePlusTheme.gridGap * spacingScale,
+              mainAxisSpacing: SpotubePlusTheme.gridGap * spacingScale,
             ),
             itemBuilder: (context, index) {
               if (searchArtists.isNotEmpty && index == searchArtists.length) {

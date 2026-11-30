@@ -8,6 +8,7 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 import 'package:spotube/collections/assets.gen.dart';
 import 'package:spotube/collections/routes.gr.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/framework/app_pop_scope.dart';
 import 'package:spotube/models/metadata/metadata.dart';
 import 'package:spotube/modules/player/player_actions.dart';
@@ -40,10 +41,14 @@ class PlayerView extends HookConsumerWidget {
     final sourcedCurrentTrack = ref.watch(activeTrackSourcesProvider);
     final currentActiveTrack =
         ref.watch(audioPlayerProvider.select((s) => s.activeTrack));
+    final currentQueueItem =
+        ref.watch(audioPlayerProvider.select((s) => s.activeQueueItem));
     final currentActiveTrackSource = sourcedCurrentTrack.asData?.value?.source;
     final isLocalTrack = currentActiveTrack is SpotubeLocalTrackObject;
     final mediaQuery = MediaQuery.sizeOf(context);
     final qualityLabel = ref.watch(audioSourceQualityLabelProvider);
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final shouldHide = useState(true);
 
@@ -65,10 +70,12 @@ class PlayerView extends HookConsumerWidget {
     }, [mediaQuery.lgAndUp]);
 
     String albumArt = useMemoized(
-      () => (currentActiveTrack?.album.images).asUrlString(
-        placeholder: ImagePlaceholder.albumArt,
-      ),
-      [currentActiveTrack?.album.images],
+      () =>
+          currentQueueItem?.artworkUrl?.toString() ??
+          (currentActiveTrack?.album.images).asUrlString(
+            placeholder: ImagePlaceholder.albumArt,
+          ),
+      [currentQueueItem?.identityKey],
     );
 
     useEffect(() {
@@ -92,6 +99,7 @@ class PlayerView extends HookConsumerWidget {
         borderWidth: 0,
         surfaceOpacity: 0.9,
         padding: EdgeInsets.zero,
+        borderRadius: BorderRadius.circular(SpotubePlusTheme.cardRadius),
         child: Scaffold(
           backgroundColor: Colors.transparent,
           headers: [
@@ -108,7 +116,7 @@ class PlayerView extends HookConsumerWidget {
                   )
                 ],
                 trailing: [
-                  if (!isLocalTrack)
+                  if (currentActiveTrack is SpotubeFullTrackObject)
                     Tooltip(
                       tooltip: TooltipContainer(
                         child: Text(context.l10n.details),
@@ -136,135 +144,173 @@ class PlayerView extends HookConsumerWidget {
           ],
           child: SingleChildScrollView(
             controller: scrollController,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.all(8),
-                    constraints:
-                        const BoxConstraints(maxHeight: 300, maxWidth: 300),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(100),
-                          spreadRadius: 2,
-                          blurRadius: 10,
-                          offset: Offset.zero,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.all(
+                  SpotubePlusTheme.pageGutter * spacingScale,
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      margin: EdgeInsets.all(
+                        SpotubePlusTheme.tileGap * spacingScale,
+                      ),
+                      constraints: BoxConstraints(
+                        maxHeight: (mediaQuery.height * .34)
+                            .clamp(0.0, 300.0 * densityScale)
+                            .toDouble(),
+                        maxWidth: (mediaQuery.width -
+                                SpotubePlusTheme.pageGutter * spacingScale * 2)
+                            .clamp(0.0, 300.0 * densityScale)
+                            .toDouble(),
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          SpotubePlusTheme.cardRadius,
                         ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: UniversalImage(
-                        path: albumArt,
-                        placeholder: Assets.images.albumPlaceholder.path,
-                        fit: BoxFit.cover,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(100),
+                            spreadRadius: 2,
+                            blurRadius: 10,
+                            offset: Offset.zero,
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          SpotubePlusTheme.cardRadius,
+                        ),
+                        child: UniversalImage(
+                          path: albumArt,
+                          placeholder: Assets.images.albumPlaceholder.path,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 60),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    alignment: Alignment.centerLeft,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AutoSizeText(
-                          currentActiveTrack?.name ?? context.l10n.not_playing,
-                          style: const TextStyle(fontSize: 22),
-                          maxFontSize: 22,
-                          maxLines: 1,
-                          textAlign: TextAlign.start,
-                        ),
-                        if (isLocalTrack)
-                          Text(
-                            currentActiveTrack.artists.asString(),
-                            style: theme.typography.normal
-                                .copyWith(fontWeight: FontWeight.bold),
-                          )
-                        else
-                          ArtistLink(
-                            artists: currentActiveTrack?.artists ?? [],
-                            textStyle: theme.typography.normal
-                                .copyWith(fontWeight: FontWeight.bold),
-                            onRouteChange: (route) {
-                              panelController.close();
-                              context.router.navigateNamed(route);
-                            },
-                            onOverflowArtistClick: () => context.navigateTo(
-                              TrackRoute(
-                                trackId: currentActiveTrack!.id,
+                    Gap(SpotubePlusTheme.sectionGap * spacingScale),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: SpotubePlusTheme.pageGutter * spacingScale,
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AutoSizeText(
+                            currentQueueItem?.title ?? context.l10n.not_playing,
+                            style: theme.typography.h3.copyWith(
+                              color: theme.colorScheme.foreground,
+                            ),
+                            maxFontSize: 22,
+                            maxLines: 1,
+                            textAlign: TextAlign.start,
+                          ),
+                          if (currentActiveTrack == null)
+                            Text(
+                              currentQueueItem?.subtitle ?? "",
+                              style: theme.typography.normal.copyWith(
+                                color: theme.colorScheme.mutedForeground,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          else if (isLocalTrack)
+                            Text(
+                              currentActiveTrack.artists.asString(),
+                              style: theme.typography.normal.copyWith(
+                                color: theme.colorScheme.mutedForeground,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          else
+                            ArtistLink(
+                              artists: currentActiveTrack?.artists ?? [],
+                              textStyle: theme.typography.normal.copyWith(
+                                color: theme.colorScheme.mutedForeground,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onRouteChange: (route) {
+                                panelController.close();
+                                context.router.navigateNamed(route);
+                              },
+                              onOverflowArtistClick: () => context.navigateTo(
+                                TrackRoute(
+                                  trackId: currentActiveTrack!.id,
+                                ),
                               ),
                             ),
+                        ],
+                      ),
+                    ),
+                    Gap(SpotubePlusTheme.tileGap * spacingScale),
+                    const PlayerControls(),
+                    Gap(SpotubePlusTheme.sectionGap * spacingScale),
+                    const PlayerActions(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      showQueue: false,
+                    ),
+                    Gap(SpotubePlusTheme.tileGap * spacingScale),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlineButton(
+                            leading: const Icon(SpotubeIcons.queue),
+                            child: Text(context.l10n.queue),
+                            onPressed: () {
+                              context.pushRoute(const PlayerQueueRoute());
+                            },
                           ),
+                        ),
+                        const SizedBox(width: 10),
+                        if (currentActiveTrack != null)
+                          Expanded(
+                            child: OutlineButton(
+                              leading: const Icon(SpotubeIcons.music),
+                              child: Text(context.l10n.lyrics),
+                              onPressed: () {
+                                context.pushRoute(const PlayerLyricsRoute());
+                              },
+                            ),
+                          ),
+                        const SizedBox(width: 10),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  const PlayerControls(),
-                  const SizedBox(height: 25),
-                  const PlayerActions(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    showQueue: false,
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlineButton(
-                          leading: const Icon(SpotubeIcons.queue),
-                          child: Text(context.l10n.queue),
-                          onPressed: () {
-                            context.pushRoute(const PlayerQueueRoute());
-                          },
-                        ),
+                    Gap(SpotubePlusTheme.sectionGap * spacingScale),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: SpotubePlusTheme.pageGutter * spacingScale,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlineButton(
-                          leading: const Icon(SpotubeIcons.music),
-                          child: Text(context.l10n.lyrics),
-                          onPressed: () {
-                            context.pushRoute(const PlayerLyricsRoute());
+                      child: Consumer(builder: (context, ref, _) {
+                        final volume = ref.watch(volumeProvider);
+                        return VolumeSlider(
+                          fullWidth: true,
+                          value: volume,
+                          onChanged: (value) {
+                            ref.read(volumeProvider.notifier).setVolume(value);
                           },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                  ),
-                  const SizedBox(height: 25),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Consumer(builder: (context, ref, _) {
-                      final volume = ref.watch(volumeProvider);
-                      return VolumeSlider(
-                        fullWidth: true,
-                        value: volume,
-                        onChanged: (value) {
-                          ref.read(volumeProvider.notifier).setVolume(value);
-                        },
-                      );
-                    }),
-                  ),
-                  const Gap(25),
-                  OutlineBadge(
-                    style: const ButtonStyle.outline(
-                      size: ButtonSize.normal,
-                      density: ButtonDensity.dense,
-                      shape: ButtonShape.rectangle,
-                    ).copyWith(
-                      textStyle: (context, states, value) {
-                        return value.copyWith(fontWeight: FontWeight.w500);
-                      },
+                        );
+                      }),
                     ),
-                    leading: const Icon(SpotubeIcons.lightningOutlined),
-                    child: Text(qualityLabel),
-                  )
-                ],
+                    Gap(SpotubePlusTheme.sectionGap * spacingScale),
+                    if (currentActiveTrack != null)
+                      OutlineBadge(
+                        style: const ButtonStyle.outline(
+                          size: ButtonSize.normal,
+                          density: ButtonDensity.dense,
+                          shape: ButtonShape.rectangle,
+                        ).copyWith(
+                          textStyle: (context, states, value) {
+                            return value.copyWith(fontWeight: FontWeight.w500);
+                          },
+                        ),
+                        leading: const Icon(SpotubeIcons.lightningOutlined),
+                        child: Text(qualityLabel),
+                      )
+                  ],
+                ),
               ),
             ),
           ),

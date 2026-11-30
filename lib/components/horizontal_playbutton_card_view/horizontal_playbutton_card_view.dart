@@ -5,6 +5,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:spotube/collections/fake.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/models/metadata/metadata.dart';
 import 'package:spotube/modules/album/album_card.dart';
 import 'package:spotube/modules/artist/artist_card.dart';
@@ -42,10 +43,12 @@ class HorizontalPlaybuttonCardView<T> extends HookWidget {
   Widget build(BuildContext context) {
     final scrollController = useScrollController();
     final isArtist = items.every((s) => s is SpotubeFullArtistObject);
-    final scale = context.theme.scaling;
+    final scale =
+        context.theme.scaling * SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: EdgeInsets.all(8.0 * spacingScale),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,6 +60,7 @@ class HorizontalPlaybuttonCardView<T> extends HookWidget {
                 child: DefaultTextStyle(
                   style: context.theme.typography.h4.copyWith(
                     color: context.theme.colorScheme.foreground,
+                    fontWeight: FontWeight.w700,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -70,7 +74,7 @@ class HorizontalPlaybuttonCardView<T> extends HookWidget {
             error!
           else
             SizedBox(
-              height: isArtist ? 250 : 225,
+              height: (isArtist ? 250 : 225) * scale,
               child: NotificationListener(
                 // disable multiple scrollbar to use this
                 onNotification: (notification) => true,
@@ -89,7 +93,8 @@ class HorizontalPlaybuttonCardView<T> extends HookWidget {
                       : InfiniteList(
                           scrollController: scrollController,
                           scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          padding: EdgeInsets.symmetric(
+                              vertical: 8.0 * spacingScale),
                           itemCount: items.length,
                           onFetchData: onFetchMore,
                           loadingBuilder: (context) => Skeletonizer(
@@ -100,7 +105,9 @@ class HorizontalPlaybuttonCardView<T> extends HookWidget {
                               ),
                           isLoading: isLoadingNextPage,
                           hasReachedMax: !hasNextPage,
-                          separatorBuilder: (context, index) => Gap(12 * scale),
+                          separatorBuilder: (context, index) => Gap(
+                                SpotubePlusTheme.cardGap * scale * spacingScale,
+                              ),
                           itemBuilder: (context, index) {
                             final item = items[index];
 

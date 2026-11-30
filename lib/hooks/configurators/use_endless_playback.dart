@@ -20,9 +20,10 @@ void useEndlessPlayback(WidgetRef ref) {
       void listener(int index) async {
         try {
           final playlist = ref.read(audioPlayerProvider);
-          if (index != playlist.tracks.length - 1) return;
+          if (index != playlist.queueItems.length - 1) return;
 
-          final track = playlist.tracks.last;
+          final track = playlist.queueItems.last.musicTrack;
+          if (track == null) return;
 
           final tracks = await (await metadataPlugin)?.track.radio(track.id);
 
@@ -32,7 +33,9 @@ void useEndlessPlayback(WidgetRef ref) {
             tracks.toList()
               ..removeWhere((e) {
                 final playlist = ref.read(audioPlayerProvider);
-                final isDuplicate = playlist.tracks.any((t) => t.id == e.id);
+                final isDuplicate = playlist.queueItems.any(
+                  (item) => item.musicTrack?.id == e.id,
+                );
                 return e.id == track.id || isDuplicate;
               }),
           );
@@ -44,7 +47,8 @@ void useEndlessPlayback(WidgetRef ref) {
       // Sometimes user can change settings for which the currentIndexChanged
       // might not be called. So we need to check if the current track is the
       // last track and if it is then we need to call the listener manually.
-      if (audioPlayerState.currentIndex == audioPlayerState.tracks.length - 1 &&
+      if (audioPlayerState.currentIndex ==
+              audioPlayerState.queueItems.length - 1 &&
           audioPlayer.isPlaying) {
         listener(audioPlayerState.currentIndex);
       }
@@ -57,7 +61,7 @@ void useEndlessPlayback(WidgetRef ref) {
     [
       metadataPlugin,
       playback,
-      audioPlayerState.tracks,
+      audioPlayerState.queueItems,
       audioPlayerState.currentIndex,
       endlessPlayback,
     ],

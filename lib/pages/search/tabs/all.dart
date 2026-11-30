@@ -1,5 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/fallbacks/error_box.dart';
 import 'package:spotube/components/inter_scrollbar/inter_scrollbar.dart';
 import 'package:spotube/modules/search/loading.dart';
@@ -15,7 +17,8 @@ class SearchPageAllTab extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-    final scrollController = ScrollController();
+    final scrollController = useScrollController();
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
     final searchTerm = ref.watch(searchTermStateProvider);
     final searchSnapshot =
         ref.watch(metadataPluginSearchAllProvider(searchTerm));
@@ -35,9 +38,11 @@ class SearchPageAllTab extends HookConsumerWidget {
         controller: scrollController,
         child: SingleChildScrollView(
           controller: scrollController,
-          child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: SpotubePlusTheme.tileGap * spacingScale,
+            ),
+            child: const SafeArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

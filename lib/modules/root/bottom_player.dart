@@ -4,9 +4,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 
-import 'package:spotube/collections/assets.gen.dart';
 import 'package:spotube/collections/routes.gr.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/models/database/database.dart';
 import 'package:spotube/models/metadata/metadata.dart';
 import 'package:spotube/modules/player/player_actions.dart';
@@ -31,29 +31,33 @@ class BottomPlayer extends HookConsumerWidget {
     final playlist = ref.watch(audioPlayerProvider);
     final layoutMode =
         ref.watch(userPreferencesProvider.select((s) => s.layoutMode));
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final mediaQuery = MediaQuery.of(context);
 
     String albumArt = useMemoized(
-      () => playlist.activeTrack?.album.images.isNotEmpty == true
-          ? (playlist.activeTrack?.album.images).asUrlString(
-              index: (playlist.activeTrack?.album.images.length ?? 1) - 1,
-              placeholder: ImagePlaceholder.albumArt,
-            )
-          : Assets.images.albumPlaceholder.path,
-      [playlist.activeTrack?.album.images],
+      () =>
+          playlist.activeQueueItem?.artworkUrl?.toString() ??
+          (playlist.activeTrack?.album.images).asUrlString(
+            placeholder: ImagePlaceholder.albumArt,
+          ),
+      [playlist.activeQueueItem?.identityKey],
     );
 
     // returning an empty non spacious Container as the overlay will take
     // place in the global overlay stack aka [_entries]
     if (layoutMode == LayoutMode.compact ||
-        ((mediaQuery.mdAndDown) && layoutMode == LayoutMode.adaptive)) {
+        ((!mediaQuery.lgAndUp) && layoutMode == LayoutMode.adaptive)) {
       return PlayerOverlay(albumArt: albumArt);
     }
 
     return SurfaceCard(
       borderRadius: BorderRadius.zero,
       surfaceBlur: context.theme.surfaceBlur,
+      padding: EdgeInsets.symmetric(
+        horizontal: SpotubePlusTheme.pageGutter * spacingScale,
+        vertical: SpotubePlusTheme.tileGap * spacingScale,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

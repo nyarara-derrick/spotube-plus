@@ -6,6 +6,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:spotube/collections/routes.gr.dart';
 import 'package:spotube/collections/side_bar_tiles.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/titlebar/titlebar.dart';
 import 'package:spotube/extensions/constrains.dart';
 import 'package:spotube/extensions/context.dart';
@@ -17,6 +18,7 @@ class LibraryPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
     final downloadingCount = ref
         .watch(downloadManagerProvider)
         .where((e) =>
@@ -82,7 +84,7 @@ class LibraryPage extends HookConsumerWidget {
                   surfaceBlur: 0,
                   height: 32,
                 ),
-              const Gap(10),
+              Gap(SpotubePlusTheme.tileGap * spacingScale),
             ],
             child: const AutoRouter(),
           );

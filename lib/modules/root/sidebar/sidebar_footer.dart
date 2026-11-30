@@ -5,6 +5,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:spotube/collections/routes.gr.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/image/universal_image.dart';
 import 'package:spotube/extensions/constrains.dart';
 import 'package:spotube/extensions/context.dart';
@@ -22,6 +23,7 @@ class SidebarFooter extends HookConsumerWidget implements NavigationBarItem {
   @override
   Widget build(BuildContext context, ref) {
     final theme = Theme.of(context);
+    final isDark = theme.colorScheme.brightness == Brightness.dark;
     final router = AutoRouter.of(context, watch: true);
     final mediaQuery = MediaQuery.of(context);
     final downloadCount = ref
@@ -40,7 +42,7 @@ class SidebarFooter extends HookConsumerWidget implements NavigationBarItem {
 
     final authenticated = ref.watch(metadataPluginAuthenticatedProvider);
 
-    if (mediaQuery.mdAndDown) {
+    if (!mediaQuery.lgAndUp) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 10,
@@ -67,11 +69,11 @@ class SidebarFooter extends HookConsumerWidget implements NavigationBarItem {
     }
 
     return Container(
-      padding: const EdgeInsets.only(left: 12),
-      width: 180,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 10,
+        spacing: 12,
         children: [
           SizedBox(
             width: double.infinity,
@@ -93,44 +95,54 @@ class SidebarFooter extends HookConsumerWidget implements NavigationBarItem {
           ),
           const ConnectDeviceButton.sidebar(),
           Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: MainAxisSize.max,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (authenticated.asData?.value == true && data == null)
                 const CircularProgressIndicator()
               else if (data != null)
                 Flexible(
-                  child: GestureDetector(
-                    onTap: () {
-                      context.navigateTo(const ProfileRoute());
-                    },
-                    child: Row(
-                      children: [
-                        Avatar(
-                          initials: Avatar.getInitials(data.name),
-                          provider: UniversalImage.imageProvider(avatarImg),
-                        ),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: Text(
-                            data.name,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.fade,
-                            style: theme.typography.normal
-                                .copyWith(fontWeight: FontWeight.bold),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: SpotubePlusTheme.surfaceFor(isDark),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: SpotubePlusTheme.borderFor(isDark),
+                      ),
+                    ),
+                    child: GestureDetector(
+                      onTap: () {
+                        context.navigateTo(const ProfileRoute());
+                      },
+                      child: Row(
+                        children: [
+                          Avatar(
+                            initials: Avatar.getInitials(data.name),
+                            provider: UniversalImage.imageProvider(avatarImg),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Text(
+                              data.name,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.typography.normal
+                                  .copyWith(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               IconButton(
-                variance: ButtonVariance.ghost,
+                variance: router.topRoute.name == SettingsRoute.name
+                    ? ButtonVariance.secondary
+                    : ButtonVariance.ghost,
                 icon: const Icon(SpotubeIcons.settings),
-                onPressed: () {
-                  context.navigateTo(const SettingsRoute());
-                },
+                onPressed: () => context.navigateTo(const SettingsRoute()),
               ),
             ],
           ),

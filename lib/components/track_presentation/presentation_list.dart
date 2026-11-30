@@ -4,6 +4,7 @@ import 'package:flutter_undraw/flutter_undraw.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:spotube/collections/fake.dart';
 import 'package:spotube/components/fallbacks/error_box.dart';
@@ -27,6 +28,8 @@ class PresentationListSection extends HookConsumerWidget {
     final notifier =
         ref.read(presentationStateProvider(options.collection).notifier);
     final isUserPlaylist = useIsUserPlaylist(ref, options.collectionId);
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final onTileTap = useTrackTilePlayCallback(ref);
 
@@ -35,7 +38,9 @@ class PresentationListSection extends HookConsumerWidget {
         return SliverToBoxAdapter(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: EdgeInsets.all(
+                SpotubePlusTheme.pageGutter * spacingScale / 2,
+              ),
               child: ErrorBox(
                 error: options.error!,
                 onRetry: options.pagination.onRefresh,
@@ -46,14 +51,17 @@ class PresentationListSection extends HookConsumerWidget {
       }
       return SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: EdgeInsets.all(
+            SpotubePlusTheme.pageGutter * spacingScale / 2,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            spacing: SpotubePlusTheme.tileGap * spacingScale,
             children: [
               Undraw(
                 illustration: UndrawIllustration.dreamer,
                 color: context.theme.colorScheme.primary,
-                height: 200 * context.theme.scaling,
+                height: 200 * context.theme.scaling * densityScale,
               ),
               Text(
                 isUserPlaylist

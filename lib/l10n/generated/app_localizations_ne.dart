@@ -436,6 +436,23 @@ class AppLocalizationsNe extends AppLocalizations {
   String get accent_color => 'एक्सेन्ट रङ्ग';
 
   @override
+  String get spotube_plus_brand_identity => 'Spotube Plus · Midnight Green';
+
+  @override
+  String get spotube_plus_brand_identity_description =>
+      'Emerald remains the brand accent for navigation.';
+
+  @override
+  String get interface_density => 'Interface Density';
+
+  @override
+  String get interface_density_description =>
+      'Choose the spacing and size of cards and lists.';
+
+  @override
+  String get comfortable => 'Comfortable';
+
+  @override
   String get sync_album_color => 'एल्बम रङ्ग सिङ्क गर्नुहोस्';
 
   @override

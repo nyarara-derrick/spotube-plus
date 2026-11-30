@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
@@ -18,6 +19,8 @@ class ArtistCard extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final theme = Theme.of(context);
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
     final backgroundImage = UniversalImage.imageProvider(
       artist.images.asUrlString(
         placeholder: ImagePlaceholder.artist,
@@ -32,8 +35,9 @@ class ArtistCard extends HookConsumerWidget {
     );
 
     return SizedBox(
-      width: 180,
-      child: Button.card(
+      width: 180 * densityScale,
+      child: Button(
+        style: SpotubePlusTheme.cardStyle(context),
         onPressed: () {
           context.navigateTo(ArtistRoute(artistId: artist.id));
         },
@@ -42,15 +46,17 @@ class ArtistCard extends HookConsumerWidget {
             Avatar(
               initials: artist.name.trim()[0].toUpperCase(),
               provider: backgroundImage,
-              size: 130,
+              size: 130 * densityScale,
             ),
-            const Gap(10),
+            Gap(SpotubePlusTheme.tileGap * spacingScale),
             AutoSizeText(
               artist.name,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: theme.typography.bold,
+              style: theme.typography.bold.copyWith(
+                color: theme.colorScheme.cardForeground,
+              ),
             ),
             const Spacer(),
             Row(

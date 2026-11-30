@@ -3,6 +3,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/models/database/database.dart';
 import 'package:spotube/modules/settings/color_scheme_picker_dialog.dart';
 import 'package:spotube/modules/settings/section_card_with_heading.dart';
@@ -30,6 +31,42 @@ class SettingsAppearanceSection extends HookConsumerWidget {
     }, []);
 
     final children = [
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: SpotubePlusTheme.brandGradient,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              SpotubeIcons.music,
+              color: SpotubePlusTheme.graphite,
+            ),
+            const Gap(12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.spotube_plus_brand_identity,
+                    style: const TextStyle(
+                      color: SpotubePlusTheme.graphite,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    context.l10n.spotube_plus_brand_identity_description,
+                    style: const TextStyle(
+                      color: SpotubePlusTheme.graphite,
+                    ),
+                  ).small(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
       AdaptiveSelectTile<LayoutMode>(
         secondary: const Icon(SpotubeIcons.dashboard),
         title: Text(context.l10n.layout_mode),
@@ -52,6 +89,27 @@ class SettingsAppearanceSection extends HookConsumerWidget {
           SelectItemButton(
             value: LayoutMode.extended,
             child: Text(context.l10n.extended),
+          ),
+        ],
+      ),
+      AdaptiveSelectTile<InterfaceDensity>(
+        secondary: const Icon(SpotubeIcons.dashboard),
+        title: Text(context.l10n.interface_density),
+        subtitle: Text(context.l10n.interface_density_description),
+        value: preferences.interfaceDensity,
+        onChanged: (value) {
+          if (value != null) {
+            preferencesNotifier.setInterfaceDensity(value);
+          }
+        },
+        options: [
+          SelectItemButton(
+            value: InterfaceDensity.comfortable,
+            child: Text(context.l10n.comfortable),
+          ),
+          SelectItemButton(
+            value: InterfaceDensity.compact,
+            child: Text(context.l10n.compact),
           ),
         ],
       ),

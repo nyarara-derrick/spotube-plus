@@ -15,11 +15,9 @@ _$AudioPlayerStateImpl _$$AudioPlayerStateImplFromJson(Map json) =>
           .map((e) => e as String)
           .toList(),
       currentIndex: (json['currentIndex'] as num?)?.toInt() ?? 0,
-      tracks: (json['tracks'] as List<dynamic>?)
-              ?.map((e) => SpotubeTrackObject.fromJson(
-                  Map<String, dynamic>.from(e as Map)))
-              .toList() ??
-          const [],
+      queueItems: json['tracks'] == null
+          ? const []
+          : _queueItemsFromJson(json['tracks']),
     );
 
 Map<String, dynamic> _$$AudioPlayerStateImplToJson(
@@ -30,7 +28,7 @@ Map<String, dynamic> _$$AudioPlayerStateImplToJson(
       'shuffled': instance.shuffled,
       'collections': instance.collections,
       'currentIndex': instance.currentIndex,
-      'tracks': instance.tracks.map((e) => e.toJson()).toList(),
+      'tracks': _queueItemsToJson(instance.queueItems),
     };
 
 const _$PlaylistModeEnumMap = {

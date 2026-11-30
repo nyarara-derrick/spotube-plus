@@ -72,9 +72,9 @@ class ArtistPageTopTracks extends HookConsumerWidget {
             );
           } else if (isPlaylistPlaying &&
               currentTrack.id != remotePlaylist.activeTrack?.id) {
-            final index = playlist.tracks
-                .toList()
-                .indexWhere((s) => s.id == currentTrack!.id);
+            final index = playlist.queueItems.indexWhere(
+              (item) => item.musicTrack?.id == currentTrack!.id,
+            );
             await remotePlayback.jumpTo(index);
           }
         } else {

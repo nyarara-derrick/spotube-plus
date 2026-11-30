@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Feed Show</title>
+    <itunes:author>Feed Author</itunes:author>
+    <description><![CDATA[<p>A <strong>sample</strong> show.</p>]]></description>
+    <itunes:image href="https://cdn.example.test/show.jpg"/>
+    <item>
+      <title>Episode One</title>
+      <guid>episode-one-guid</guid>
+      <description><![CDATA[<p>Episode <em>description</em>.</p>]]></description>
+      <pubDate>Wed, 02 Oct 2002 13:00:00 GMT</pubDate>
+      <itunes:duration>1:02:03</itunes:duration>
+      <enclosure url="https://cdn.example.test/episode-one.mp3"
+                 type="audio/mpeg" length="1234"/>
+      <itunes:image href="https://cdn.example.test/episode-one.jpg"/>
+    </item>
+    <item>
+      <title>Episode Without Enclosure</title>
+      <guid>invalid-episode</guid>
+      <description>There is no audio enclosure.</description>
+    </item>
+    <item>
+      <title>Episode With Unsupported Enclosure</title>
+      <enclosure url="ftp://cdn.example.test/episode.mp3" type="audio/mpeg"/>
+    </item>
+  </channel>
+</rss>

@@ -2,6 +2,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/titlebar/titlebar.dart';
 import 'package:spotube/components/track_presentation/presentation_list.dart';
 import 'package:spotube/components/track_presentation/presentation_props.dart';
@@ -23,6 +24,7 @@ class TrackPresentation extends HookConsumerWidget {
     final scrollController = useScrollController();
     final focusNode = useFocusNode();
     final scale = context.theme.scaling;
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     useEffect(() {
       if (!kIsMobile) return null;
@@ -54,17 +56,19 @@ class TrackPresentation extends HookConsumerWidget {
             controller: scrollController,
             slivers: [
               const TrackPresentationTopSection(),
-              const SliverGap(16),
+              SliverGap(SpotubePlusTheme.tileGap * 2 * spacingScale),
               SliverList.list(
                 children: [
                   TrackPresentationModifiersSection(
                     focusNode: focusNode,
                   ),
                   LayoutBuilder(builder: (context, constrains) {
+                    final horizontalPadding =
+                        (constrains.mdAndUp ? 16.0 : 8.0) * spacingScale;
                     return Basic(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 16,
+                      padding: EdgeInsets.symmetric(
+                        vertical: SpotubePlusTheme.tileGap * spacingScale,
+                        horizontal: horizontalPadding,
                       ),
                       leading: constrains.mdAndUp ? const Text("  #") : null,
                       title: Row(

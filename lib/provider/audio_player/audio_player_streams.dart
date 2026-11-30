@@ -50,9 +50,15 @@ class AudioPlayerStreamListeners {
   StreamSubscription subscribeToPlaylist() {
     return audioPlayer.playlistStream.listen((mpvPlaylist) {
       try {
-        if (audioPlayerState.activeTrack == null) return;
-        notificationService.addTrack(audioPlayerState.activeTrack!);
-        discord.updatePresence(audioPlayerState.activeTrack!);
+        final item = audioPlayerState.activeQueueItem;
+        if (item == null) return;
+        notificationService.addQueueItem(item);
+        final musicTrack = item.musicTrack;
+        if (musicTrack != null) {
+          discord.updatePresence(musicTrack);
+        } else {
+          discord.clear();
+        }
       } catch (e, stack) {
         AppLogger.reportError(e, stack);
       }
@@ -62,6 +68,7 @@ class AudioPlayerStreamListeners {
   StreamSubscription subscribeToSkipSponsor() {
     return audioPlayer.positionStream.listen((position) async {
       try {
+        if (audioPlayerState.activeTrack == null) return;
         final currentSegments = await ref.read(segmentProvider.future);
 
         if (currentSegments?.segments.isNotEmpty != true ||
@@ -86,16 +93,17 @@ class AudioPlayerStreamListeners {
     String? lastScrobbled;
     return audioPlayer.positionStream.listen((position) async {
       try {
-        final uid = audioPlayerState.activeTrack is SpotubeLocalTrackObject
-            ? (audioPlayerState.activeTrack as SpotubeLocalTrackObject).path
-            : audioPlayerState.activeTrack?.id;
+        var activeTrack = audioPlayerState.activeTrack;
+        final uid = activeTrack is SpotubeLocalTrackObject
+            ? activeTrack.path
+            : activeTrack?.id;
 
         /// According to Listenbrainz and Last.fm, a scrobble should be sent
         /// after 4 minutes of listening or 50% of the track duration,
         /// whichever is less.
         final minimumListenTime = min(audioPlayer.duration.inSeconds ~/ 2, 240);
 
-        if (audioPlayerState.activeTrack == null ||
+        if (activeTrack == null ||
             lastScrobbled == uid ||
             position.inSeconds < minimumListenTime ||
             audioPlayer.duration == Duration.zero ||
@@ -103,15 +111,12 @@ class AudioPlayerStreamListeners {
           return;
         }
 
-        scrobbler.scrobble(audioPlayerState.activeTrack!);
-        ref
-            .read(metadataPluginScrobbleProvider.notifier)
-            .scrobble(audioPlayerState.activeTrack!);
+        scrobbler.scrobble(activeTrack);
+        ref.read(metadataPluginScrobbleProvider.notifier).scrobble(activeTrack);
         lastScrobbled = uid;
 
         /// The [Track] from Playlist.getTracks doesn't contain artist images
         /// so we need to fetch them from the API
-        var activeTrack = audioPlayerState.activeTrack!;
         if (activeTrack.artists.any((a) => a.images == null)) {
           final metadataPlugin = await ref.read(metadataPluginProvider.future);
           final artists = await Future.wait(
@@ -138,25 +143,23 @@ class AudioPlayerStreamListeners {
       final percentProgress =
           (event.inSeconds / max(audioPlayer.duration.inSeconds, 1)) * 100;
       try {
-        if (percentProgress < 80 ||
+        if (audioPlayerState.activeTrack == null ||
+            percentProgress < 80 ||
             audioPlayerState.currentIndex == -1 ||
             audioPlayerState.currentIndex ==
-                audioPlayerState.tracks.length - 1) {
+                audioPlayerState.queueItems.length - 1) {
           return;
         }
-        final nextTrack = audioPlayerState.tracks
+        final nextItem = audioPlayerState.queueItems
             .elementAtOrNull(audioPlayerState.currentIndex + 1);
 
-        if (nextTrack == null ||
-            lastTrack == nextTrack.id ||
-            nextTrack is SpotubeLocalTrackObject) {
+        final nextTrack = nextItem?.musicTrack;
+        if (nextTrack is! SpotubeFullTrackObject || lastTrack == nextTrack.id) {
           return;
         }
 
         try {
-          await ref.read(
-            sourcedTrackProvider(nextTrack as SpotubeFullTrackObject).future,
-          );
+          await ref.read(sourcedTrackProvider(nextTrack).future);
         } finally {
           lastTrack = nextTrack.id;
         }

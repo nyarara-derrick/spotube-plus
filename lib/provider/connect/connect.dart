@@ -41,7 +41,7 @@ final queueProvider = StateProvider<AudioPlayerState>(
     playing: audioPlayer.isPlaying,
     loopMode: audioPlayer.loopMode,
     shuffled: audioPlayer.isShuffled,
-    tracks: [],
+    queueItems: [],
     currentIndex: 0,
     collections: [],
   ),

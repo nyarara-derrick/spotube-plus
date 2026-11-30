@@ -25,7 +25,9 @@ mixin _$AudioPlayerState {
   bool get shuffled => throw _privateConstructorUsedError;
   List<String> get collections => throw _privateConstructorUsedError;
   int get currentIndex => throw _privateConstructorUsedError;
-  List<SpotubeTrackObject> get tracks => throw _privateConstructorUsedError;
+  @JsonKey(
+      name: 'tracks', fromJson: _queueItemsFromJson, toJson: _queueItemsToJson)
+  List<PlaybackQueueItem> get queueItems => throw _privateConstructorUsedError;
 
   /// Serializes this AudioPlayerState to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -49,7 +51,11 @@ abstract class $AudioPlayerStateCopyWith<$Res> {
       bool shuffled,
       List<String> collections,
       int currentIndex,
-      List<SpotubeTrackObject> tracks});
+      @JsonKey(
+          name: 'tracks',
+          fromJson: _queueItemsFromJson,
+          toJson: _queueItemsToJson)
+      List<PlaybackQueueItem> queueItems});
 }
 
 /// @nodoc
@@ -72,7 +78,7 @@ class _$AudioPlayerStateCopyWithImpl<$Res, $Val extends AudioPlayerState>
     Object? shuffled = null,
     Object? collections = null,
     Object? currentIndex = null,
-    Object? tracks = null,
+    Object? queueItems = null,
   }) {
     return _then(_value.copyWith(
       playing: null == playing
@@ -95,10 +101,10 @@ class _$AudioPlayerStateCopyWithImpl<$Res, $Val extends AudioPlayerState>
           ? _value.currentIndex
           : currentIndex // ignore: cast_nullable_to_non_nullable
               as int,
-      tracks: null == tracks
-          ? _value.tracks
-          : tracks // ignore: cast_nullable_to_non_nullable
-              as List<SpotubeTrackObject>,
+      queueItems: null == queueItems
+          ? _value.queueItems
+          : queueItems // ignore: cast_nullable_to_non_nullable
+              as List<PlaybackQueueItem>,
     ) as $Val);
   }
 }
@@ -117,7 +123,11 @@ abstract class _$$AudioPlayerStateImplCopyWith<$Res>
       bool shuffled,
       List<String> collections,
       int currentIndex,
-      List<SpotubeTrackObject> tracks});
+      @JsonKey(
+          name: 'tracks',
+          fromJson: _queueItemsFromJson,
+          toJson: _queueItemsToJson)
+      List<PlaybackQueueItem> queueItems});
 }
 
 /// @nodoc
@@ -138,7 +148,7 @@ class __$$AudioPlayerStateImplCopyWithImpl<$Res>
     Object? shuffled = null,
     Object? collections = null,
     Object? currentIndex = null,
-    Object? tracks = null,
+    Object? queueItems = null,
   }) {
     return _then(_$AudioPlayerStateImpl(
       playing: null == playing
@@ -161,10 +171,10 @@ class __$$AudioPlayerStateImplCopyWithImpl<$Res>
           ? _value.currentIndex
           : currentIndex // ignore: cast_nullable_to_non_nullable
               as int,
-      tracks: null == tracks
-          ? _value._tracks
-          : tracks // ignore: cast_nullable_to_non_nullable
-              as List<SpotubeTrackObject>,
+      queueItems: null == queueItems
+          ? _value._queueItems
+          : queueItems // ignore: cast_nullable_to_non_nullable
+              as List<PlaybackQueueItem>,
     ));
   }
 }
@@ -178,9 +188,13 @@ class _$AudioPlayerStateImpl extends _AudioPlayerState {
       required this.shuffled,
       required final List<String> collections,
       this.currentIndex = 0,
-      final List<SpotubeTrackObject> tracks = const []})
+      @JsonKey(
+          name: 'tracks',
+          fromJson: _queueItemsFromJson,
+          toJson: _queueItemsToJson)
+      final List<PlaybackQueueItem> queueItems = const []})
       : _collections = collections,
-        _tracks = tracks,
+        _queueItems = queueItems,
         super._();
 
   factory _$AudioPlayerStateImpl.fromJson(Map<String, dynamic> json) =>
@@ -203,18 +217,19 @@ class _$AudioPlayerStateImpl extends _AudioPlayerState {
   @override
   @JsonKey()
   final int currentIndex;
-  final List<SpotubeTrackObject> _tracks;
+  final List<PlaybackQueueItem> _queueItems;
   @override
-  @JsonKey()
-  List<SpotubeTrackObject> get tracks {
-    if (_tracks is EqualUnmodifiableListView) return _tracks;
+  @JsonKey(
+      name: 'tracks', fromJson: _queueItemsFromJson, toJson: _queueItemsToJson)
+  List<PlaybackQueueItem> get queueItems {
+    if (_queueItems is EqualUnmodifiableListView) return _queueItems;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_tracks);
+    return EqualUnmodifiableListView(_queueItems);
   }
 
   @override
   String toString() {
-    return 'AudioPlayerState._inner(playing: $playing, loopMode: $loopMode, shuffled: $shuffled, collections: $collections, currentIndex: $currentIndex, tracks: $tracks)';
+    return 'AudioPlayerState._inner(playing: $playing, loopMode: $loopMode, shuffled: $shuffled, collections: $collections, currentIndex: $currentIndex, queueItems: $queueItems)';
   }
 
   @override
@@ -231,7 +246,8 @@ class _$AudioPlayerStateImpl extends _AudioPlayerState {
                 .equals(other._collections, _collections) &&
             (identical(other.currentIndex, currentIndex) ||
                 other.currentIndex == currentIndex) &&
-            const DeepCollectionEquality().equals(other._tracks, _tracks));
+            const DeepCollectionEquality()
+                .equals(other._queueItems, _queueItems));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -243,7 +259,7 @@ class _$AudioPlayerStateImpl extends _AudioPlayerState {
       shuffled,
       const DeepCollectionEquality().hash(_collections),
       currentIndex,
-      const DeepCollectionEquality().hash(_tracks));
+      const DeepCollectionEquality().hash(_queueItems));
 
   /// Create a copy of AudioPlayerState
   /// with the given fields replaced by the non-null parameter values.
@@ -269,7 +285,11 @@ abstract class _AudioPlayerState extends AudioPlayerState {
       required final bool shuffled,
       required final List<String> collections,
       final int currentIndex,
-      final List<SpotubeTrackObject> tracks}) = _$AudioPlayerStateImpl;
+      @JsonKey(
+          name: 'tracks',
+          fromJson: _queueItemsFromJson,
+          toJson: _queueItemsToJson)
+      final List<PlaybackQueueItem> queueItems}) = _$AudioPlayerStateImpl;
   _AudioPlayerState._() : super._();
 
   factory _AudioPlayerState.fromJson(Map<String, dynamic> json) =
@@ -286,7 +306,9 @@ abstract class _AudioPlayerState extends AudioPlayerState {
   @override
   int get currentIndex;
   @override
-  List<SpotubeTrackObject> get tracks;
+  @JsonKey(
+      name: 'tracks', fromJson: _queueItemsFromJson, toJson: _queueItemsToJson)
+  List<PlaybackQueueItem> get queueItems;
 
   /// Create a copy of AudioPlayerState
   /// with the given fields replaced by the non-null parameter values.

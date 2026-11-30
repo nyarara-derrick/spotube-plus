@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart' as paths;
 import 'package:shadcn_flutter/shadcn_flutter.dart' hide join;
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/models/database/database.dart';
 import 'package:spotube/models/metadata/market.dart';
 import 'package:spotube/modules/settings/color_scheme_picker_dialog.dart';
@@ -126,8 +127,8 @@ class UserPreferencesNotifier extends Notifier<PreferencesTableData> {
     setData(PreferencesTableCompanion(market: Value(country)));
   }
 
-  void setAccentColorScheme(SpotubeColor color) {
-    setData(PreferencesTableCompanion(accentColorScheme: Value(color)));
+  Future<void> setAccentColorScheme(SpotubeColor color) {
+    return setData(PreferencesTableCompanion(accentColorScheme: Value(color)));
   }
 
   void setAlbumColorSync(bool sync) {
@@ -160,6 +161,10 @@ class UserPreferencesNotifier extends Notifier<PreferencesTableData> {
 
   void setLayoutMode(LayoutMode mode) {
     setData(PreferencesTableCompanion(layoutMode: Value(mode)));
+  }
+
+  void setInterfaceDensity(InterfaceDensity density) {
+    setData(PreferencesTableCompanion(interfaceDensity: Value(density)));
   }
 
   void setCloseBehavior(CloseBehavior behavior) {

@@ -12,6 +12,7 @@ import 'package:spotube/collections/spotube_icons.dart';
 import 'package:spotube/components/fallbacks/error_box.dart';
 import 'package:spotube/components/fallbacks/no_default_metadata_plugin.dart';
 import 'package:spotube/components/playbutton_view/playbutton_view.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/modules/album/album_card.dart';
 import 'package:spotube/components/inter_scrollbar/inter_scrollbar.dart';
 import 'package:spotube/components/fallbacks/anonymous_fallback.dart';
@@ -36,6 +37,8 @@ class UserAlbumsPage extends HookConsumerWidget {
     final controller = useScrollController();
 
     final searchText = useState('');
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final albums = useMemoized(() {
       if (searchText.value.isEmpty) {
@@ -91,7 +94,10 @@ class UserAlbumsPage extends HookConsumerWidget {
                   backgroundColor: Theme.of(context).colorScheme.background,
                   floating: true,
                   flexibleSpace: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    padding: EdgeInsets.symmetric(
+                      horizontal:
+                          SpotubePlusTheme.pageGutter * spacingScale / 2,
+                    ),
                     child: SizedBox(
                       height: 48,
                       child: TextField(
@@ -104,19 +110,22 @@ class UserAlbumsPage extends HookConsumerWidget {
                     ),
                   ),
                 ),
-                const SliverGap(10),
+                SliverGap(SpotubePlusTheme.tileGap * spacingScale),
                 if (albums.isEmpty &&
                     !albumsQuery.isLoading &&
                     searchText.value.isEmpty)
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: EdgeInsets.symmetric(
+                      horizontal:
+                          SpotubePlusTheme.pageGutter * spacingScale / 2,
+                    ),
                     sliver: SliverToBoxAdapter(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        spacing: 10,
+                        spacing: SpotubePlusTheme.tileGap * spacingScale,
                         children: [
                           Undraw(
-                            height: 200 * context.theme.scaling,
+                            height: 200 * context.theme.scaling * densityScale,
                             illustration: UndrawIllustration.followMeDrone,
                             color: Theme.of(context).colorScheme.primary,
                           ),
@@ -130,7 +139,10 @@ class UserAlbumsPage extends HookConsumerWidget {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: EdgeInsets.symmetric(
+                      horizontal:
+                          SpotubePlusTheme.pageGutter * spacingScale / 2,
+                    ),
                     sliver: PlaybuttonView(
                       controller: controller,
                       itemCount: albums.length,

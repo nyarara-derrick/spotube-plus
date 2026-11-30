@@ -38,7 +38,6 @@ class PlayerActions extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final playlist = ref.watch(audioPlayerProvider);
-    final isLocalTrack = playlist.activeTrack is SpotubeLocalTrackObject;
     ref.watch(downloadManagerProvider);
     final downloader = ref.watch(downloadManagerProvider.notifier);
     final isInQueue = useMemoized(() {
@@ -90,7 +89,7 @@ class PlayerActions extends HookConsumerWidget {
             tooltip: TooltipContainer(child: Text(context.l10n.queue)).call,
             child: IconButton.ghost(
               icon: const Icon(SpotubeIcons.queue),
-              enabled: playlist.activeTrack != null,
+              enabled: playlist.activeQueueItem != null,
               onPressed: () {
                 openDrawer(
                   context: context,
@@ -121,13 +120,13 @@ class PlayerActions extends HookConsumerWidget {
               },
             ),
           ),
-        if (!isLocalTrack)
+        if (playlist.activeTrack is SpotubeFullTrackObject)
           Tooltip(
             tooltip: TooltipContainer(
               child: Text(context.l10n.alternative_track_sources),
             ).call,
             child: IconButton.ghost(
-              enabled: playlist.activeTrack != null,
+              enabled: playlist.activeTrack is SpotubeFullTrackObject,
               icon: const Icon(SpotubeIcons.alternativeRoute),
               onPressed: () {
                 final screenSize = MediaQuery.sizeOf(context);
@@ -154,7 +153,7 @@ class PlayerActions extends HookConsumerWidget {
               },
             ),
           ),
-        if (!kIsWeb && !isLocalTrack)
+        if (!kIsWeb && playlist.activeTrack is SpotubeFullTrackObject)
           if (isInQueue)
             const SizedBox(
               height: 20,
@@ -178,8 +177,7 @@ class PlayerActions extends HookConsumerWidget {
                     : null,
               ),
             ),
-        if (playlist.activeTrack != null &&
-            !isLocalTrack &&
+        if (playlist.activeTrack is SpotubeFullTrackObject &&
             authenticated.asData?.value == true)
           TrackHeartButton(track: playlist.activeTrack!),
         AdaptivePopSheetList<Duration>(

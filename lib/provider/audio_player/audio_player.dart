@@ -7,15 +7,21 @@ import 'package:media_kit/media_kit.dart';
 import 'package:spotube/extensions/list.dart';
 import 'package:spotube/models/database/database.dart';
 import 'package:spotube/models/metadata/metadata.dart';
+import 'package:spotube/models/playback/playback_queue_item.dart';
+import 'package:spotube/models/podcast/podcast.dart';
 import 'package:spotube/provider/audio_player/state.dart';
 import 'package:spotube/provider/blacklist_provider.dart';
 import 'package:spotube/provider/database/database.dart';
 import 'package:spotube/provider/discord_provider.dart';
 import 'package:spotube/provider/server/sourced_track_provider.dart';
 import 'package:spotube/services/audio_player/audio_player.dart';
+import 'package:spotube/services/audio_player/playback_state.dart';
+import 'package:spotube/services/podcast/podcast_progress.dart';
 import 'package:spotube/services/logger/logger.dart';
 
 class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
+  late final PodcastProgressRepository _podcastProgressRepository;
+  late final PodcastProgressTracker _podcastProgressTracker;
   BlackListNotifier get _blacklist => ref.read(blacklistProvider.notifier);
 
   void _assertAllowedTracks(Iterable<SpotubeTrackObject> tracks) {
@@ -48,7 +54,7 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
               loopMode: audioPlayer.loopMode,
               shuffled: audioPlayer.isShuffled,
               collections: <String>[],
-              tracks: const Value(<SpotubeTrackObject>[]),
+              tracks: const Value(<PlaybackQueueItem>[]),
               currentIndex: const Value(0),
               id: const Value(0),
             ),
@@ -61,26 +67,30 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
       await audioPlayer.setShuffle(playerState.shuffled);
     }
 
-    final tracks = playerState.tracks;
+    final queueItems = playerState.tracks;
     final currentIndex = playerState.currentIndex;
 
-    if (tracks.isEmpty && state.tracks.isNotEmpty) {
+    if (queueItems.isEmpty && state.queueItems.isNotEmpty) {
       await _updatePlayerState(
         AudioPlayerStateTableCompanion(
-          tracks: Value(state.tracks),
+          tracks: Value(state.queueItems),
           currentIndex: Value(currentIndex),
         ),
       );
-    } else if (tracks.isNotEmpty) {
+    } else if (queueItems.isNotEmpty) {
       state = state.copyWith(
-        tracks: tracks,
+        queueItems: queueItems,
         currentIndex: currentIndex,
       );
       await audioPlayer.openPlaylist(
-        tracks.asMediaList(),
+        queueItems.map(SpotubeMedia.queueItem).toList(),
         initialIndex: currentIndex,
         autoPlay: false,
       );
+      final item = queueItems.elementAtOrNull(currentIndex);
+      if (item?.podcastEpisode != null) {
+        await _restorePodcastProgress(item!);
+      }
     }
 
     if (playerState.collections.isNotEmpty) {
@@ -100,8 +110,23 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
         .write(companion);
   }
 
+  Future<void> _restorePodcastProgress(PlaybackQueueItem item) async {
+    if (item.podcastEpisode == null) return;
+    final saved = await _podcastProgressRepository.get(item);
+    final duration = item.itemDuration;
+    if (saved == null || (duration != null && saved.position >= duration)) {
+      return;
+    }
+    await audioPlayer.seek(saved.position);
+  }
+
   @override
   build() {
+    _podcastProgressRepository =
+        PodcastProgressRepository(ref.read(databaseProvider));
+    _podcastProgressTracker = PodcastProgressTracker(
+      persist: _podcastProgressRepository.save,
+    );
     final subscriptions = [
       audioPlayer.playingStream.listen((playing) async {
         try {
@@ -112,9 +137,17 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
               playing: Value(playing),
             ),
           );
+          if (!playing) await _podcastProgressTracker.flush();
         } catch (e, stack) {
           AppLogger.reportError(e, stack);
         }
+      }),
+      audioPlayer.positionStream.listen((position) {
+        _podcastProgressTracker.update(
+          state.activeQueueItem,
+          position,
+          audioPlayer.duration,
+        );
       }),
       audioPlayer.loopModeStream.listen((loopMode) async {
         try {
@@ -144,22 +177,35 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
       }),
       audioPlayer.playlistStream.listen((playlist) async {
         try {
-          final tracks =
-              playlist.medias.map((e) => SpotubeMedia.media(e).track).toList();
+          await _podcastProgressTracker.flush();
+          final previousIdentity = state.activeQueueItem?.identityKey;
+          final queueItems =
+              playlist.medias.map((e) => SpotubeMedia.media(e).item).toList();
 
           state = state.copyWith(
-            tracks: tracks,
+            queueItems: queueItems,
             currentIndex: playlist.index,
           );
+          final activeItem = state.activeQueueItem;
+          if (activeItem != null &&
+              activeItem.identityKey != previousIdentity &&
+              activeItem.podcastEpisode != null) {
+            await _restorePodcastProgress(activeItem);
+          }
 
           await _updatePlayerState(
             AudioPlayerStateTableCompanion(
               currentIndex: Value(state.currentIndex),
-              tracks: Value(state.tracks),
+              tracks: Value(state.queueItems),
             ),
           );
         } catch (e, stack) {
           AppLogger.reportError(e, stack);
+        }
+      }),
+      audioPlayer.playerStateStream.listen((playerState) async {
+        if (playerState == AudioPlaybackState.completed) {
+          await _podcastProgressTracker.flush();
         }
       }),
     ];
@@ -176,7 +222,7 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
       loopMode: audioPlayer.loopMode,
       playing: audioPlayer.isPlaying,
       shuffled: audioPlayer.isShuffled,
-      tracks: [],
+      queueItems: [],
       collections: [],
     );
   }
@@ -222,7 +268,7 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
     bool allowDuplicates = false,
   }) async {
     _assertAllowedTracks(tracks);
-    if (state.tracks.length == 1) {
+    if (state.queueItems.length <= 1) {
       return addTracks(tracks);
     }
 
@@ -231,26 +277,33 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
         .where(
           (track) =>
               allowDuplicates ||
-              !state.tracks.any((element) => _compareTracks(element, track)),
+              !state.queueItems.any((element) =>
+                  element.musicTrack != null &&
+                  _compareTracks(element.musicTrack!, track)),
         )
         .toList();
 
-    state = state.copyWith(
-      tracks: [...addableTracks, ...state.tracks],
-    );
+    final insertionIndex = max(state.currentIndex, 0) + 1;
+    final insertionIndexInQueue = min(insertionIndex, state.queueItems.length);
+    final updatedItems = List<PlaybackQueueItem>.of(state.queueItems)
+      ..insertAll(
+        insertionIndexInQueue,
+        addableTracks.map(MusicQueueItem.new),
+      );
+    state = state.copyWith(queueItems: updatedItems);
 
     for (int i = 0; i < addableTracks.length; i++) {
       final track = addableTracks.elementAt(i);
 
       await audioPlayer.addTrackAt(
         SpotubeMedia(track),
-        max(state.currentIndex, 0) + i + 1,
+        insertionIndexInQueue + i,
       );
     }
 
     await _updatePlayerState(
       AudioPlayerStateTableCompanion(
-        tracks: Value(state.tracks),
+        tracks: Value(state.queueItems),
         currentIndex: Value(max(state.currentIndex, 0)),
       ),
     );
@@ -259,18 +312,24 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
   Future<void> addTrack(SpotubeTrackObject track) async {
     _assertAllowedTrack(track);
 
-    if (_blacklist.contains(track)) return;
-    if (state.tracks.any((element) => _compareTracks(element, track))) return;
+    if (_blacklist.contains(track)) {
+      return;
+    }
+    if (state.queueItems.any((element) =>
+        element.musicTrack != null &&
+        _compareTracks(element.musicTrack!, track))) {
+      return;
+    }
 
     state = state.copyWith(
-      tracks: [...state.tracks, track],
+      queueItems: [...state.queueItems, MusicQueueItem(track)],
     );
 
     await audioPlayer.addTrack(SpotubeMedia(track));
 
     await _updatePlayerState(
       AudioPlayerStateTableCompanion(
-        tracks: Value(state.tracks),
+        tracks: Value(state.queueItems),
         currentIndex: Value(max(state.currentIndex, 0)),
       ),
     );
@@ -280,9 +339,8 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
     _assertAllowedTracks(tracks);
 
     tracks = _blacklist.filter(tracks).toList();
-    state = state.copyWith(
-      tracks: [...state.tracks, ...tracks],
-    );
+    final items = tracks.map(MusicQueueItem.new).toList();
+    state = state.copyWith(queueItems: [...state.queueItems, ...items]);
 
     for (final track in tracks) {
       await audioPlayer.addTrack(SpotubeMedia(track));
@@ -290,42 +348,50 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
 
     await _updatePlayerState(
       AudioPlayerStateTableCompanion(
-        tracks: Value(state.tracks),
+        tracks: Value(state.queueItems),
         currentIndex: Value(max(state.currentIndex, 0)),
       ),
     );
   }
 
   Future<void> removeTrack(String trackId) async {
-    final index = state.tracks.indexWhere((element) => element.id == trackId);
+    final index = state.queueItems
+        .indexWhere((element) => element.musicTrack?.id == trackId);
 
     if (index == -1) return;
 
     state = state.copyWith(
-      tracks: List.of(state.tracks)..removeAt(index),
+      queueItems: List.of(state.queueItems)..removeAt(index),
     );
 
     await audioPlayer.removeTrack(index);
 
     await _updatePlayerState(
       AudioPlayerStateTableCompanion(
-        tracks: Value(state.tracks),
+        tracks: Value(state.queueItems),
         currentIndex: Value(max(state.currentIndex, 0)),
       ),
     );
   }
 
   Future<void> removeTracks(Iterable<String> trackIds) async {
-    final trackIndexes = state.tracks
-        .where((element) => trackIds.any((trackId) => trackId == element.id))
-        .mapIndexed((index, element) => index);
+    final trackIndexes = state.queueItems
+        .mapIndexed((index, item) => (index, item))
+        .where((entry) =>
+            entry.$2.musicTrack != null &&
+            trackIds.contains(entry.$2.musicTrack!.id))
+        .map((entry) => entry.$1)
+        .toList()
+      ..sort((a, b) => b.compareTo(a));
 
-    final tracks = state.tracks.where(
-      (element) => !trackIds.contains(element.id),
+    final tracks = state.queueItems.where(
+      (element) =>
+          element.musicTrack == null ||
+          !trackIds.contains(element.musicTrack!.id),
     );
 
     state = state.copyWith(
-      tracks: tracks.toList(),
+      queueItems: tracks.toList(),
     );
 
     for (final index in trackIndexes) {
@@ -334,7 +400,7 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
 
     await _updatePlayerState(
       AudioPlayerStateTableCompanion(
-        tracks: Value(state.tracks),
+        tracks: Value(state.queueItems),
         currentIndex: Value(max(state.currentIndex, 0)),
       ),
     );
@@ -356,57 +422,154 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
     bool autoPlay = false,
   }) async {
     _assertAllowedTracks(tracks);
+    await loadQueueItems(
+      _blacklist.filter(tracks).map(MusicQueueItem.new).toList(),
+      initialIndex: initialIndex,
+      autoPlay: autoPlay,
+    );
+  }
 
-    final medias = _blacklist
-        .filter(tracks)
-        .toList()
-        .asMediaList()
-        .unique((a, b) => a.uri == b.uri);
+  Future<void> loadPodcastEpisodes(
+    PodcastShow show,
+    List<PodcastEpisode> episodes, {
+    int initialIndex = 0,
+    bool autoPlay = false,
+  }) async {
+    await loadQueueItems(
+      episodes
+          .map((episode) => PodcastQueueItem(show: show, episode: episode))
+          .toList(),
+      initialIndex: initialIndex,
+      autoPlay: autoPlay,
+    );
+  }
 
-    // Giving the initial track a boost so MediaKit won't skip
-    // because of timeout
-    final intendedActiveTrack = medias.elementAt(initialIndex);
-    if (intendedActiveTrack.track is! SpotubeLocalTrackObject) {
-      ref.read(
-        sourcedTrackProvider(
-          intendedActiveTrack.track as SpotubeFullTrackObject,
-        ).future,
-      );
+  Future<void> loadQueueItems(
+    List<PlaybackQueueItem> items, {
+    int initialIndex = 0,
+    bool autoPlay = false,
+  }) async {
+    await _podcastProgressTracker.flush();
+    final allowedItems = items.where((item) {
+      final track = item.musicTrack;
+      return track == null || !_blacklist.contains(track);
+    }).toList();
+    if (allowedItems.isEmpty) return;
+
+    for (final item in allowedItems) {
+      if (item is PodcastQueueItem && !item.hasValidEnclosure) {
+        throw ArgumentError(
+          'Podcast queue items must have valid HTTP(S) enclosure URLs.',
+        );
+      }
     }
 
+    final medias =
+        allowedItems.map(SpotubeMedia.queueItem).toList().unique((a, b) {
+      if (a.item is PodcastQueueItem && b.item is PodcastQueueItem) {
+        return a.item.identityKey == b.item.identityKey;
+      }
+      return a.uri == b.uri;
+    });
     if (medias.isEmpty) return;
 
+    final safeInitialIndex = initialIndex.clamp(0, medias.length - 1);
+    final currentTrack = medias[safeInitialIndex].item.musicTrack;
+    if (currentTrack is SpotubeFullTrackObject) {
+      ref.read(sourcedTrackProvider(currentTrack).future);
+    }
+
     state = state.copyWith(
-      // These are filtered tracks as well
-      tracks: medias.map((media) => media.track).toList(),
-      currentIndex: initialIndex,
+      queueItems: medias.map((media) => media.item).toList(),
+      currentIndex: safeInitialIndex,
       collections: [],
     );
 
     await audioPlayer.openPlaylist(
       medias,
-      initialIndex: initialIndex,
+      initialIndex: safeInitialIndex,
       autoPlay: autoPlay,
     );
+    final activeItem = state.activeQueueItem;
+    if (activeItem != null) await _restorePodcastProgress(activeItem);
 
     await _updatePlayerState(
       AudioPlayerStateTableCompanion(
-        tracks: Value(state.tracks),
+        tracks: Value(state.queueItems),
         currentIndex: Value(max(state.currentIndex, 0)),
       ),
     );
   }
 
+  Future<void> addPodcastEpisodes(
+    PodcastShow show,
+    List<PodcastEpisode> episodes,
+  ) async {
+    final items = episodes
+        .map((episode) => PodcastQueueItem(show: show, episode: episode))
+        .toList();
+    if (items.any((item) => !item.hasValidEnclosure)) {
+      throw ArgumentError(
+        'Podcast episodes must have valid HTTP(S) enclosure URLs.',
+      );
+    }
+    final known = state.queueItems.map((item) => item.identityKey).toSet();
+    final additions =
+        items.where((item) => known.add(item.identityKey)).toList();
+    if (additions.isEmpty) return;
+
+    state = state.copyWith(queueItems: [...state.queueItems, ...additions]);
+    for (final item in additions) {
+      await audioPlayer.addTrack(SpotubeMedia.queueItem(item));
+    }
+    await _updatePlayerState(
+      AudioPlayerStateTableCompanion(tracks: Value(state.queueItems)),
+    );
+  }
+
+  Future<void> addPodcastEpisode(
+    PodcastShow show,
+    PodcastEpisode episode,
+  ) =>
+      addPodcastEpisodes(show, [episode]);
+
+  Future<void> removeQueueItem(String identityKey) async {
+    final index = state.queueItems.indexWhere(
+      (item) => item.identityKey == identityKey,
+    );
+    if (index < 0) return;
+    if (index == state.currentIndex) {
+      await _podcastProgressTracker.flush();
+    }
+    state = state.copyWith(
+      queueItems: List.of(state.queueItems)..removeAt(index),
+    );
+    await audioPlayer.removeTrack(index);
+    await _updatePlayerState(
+      AudioPlayerStateTableCompanion(
+        tracks: Value(state.queueItems),
+        currentIndex: Value(max(state.currentIndex, 0)),
+      ),
+    );
+  }
+
+  Future<void> jumpToQueueItem(PlaybackQueueItem item) async {
+    final index = state.queueItems.indexWhere(
+      (queueItem) => queueItem.identityKey == item.identityKey,
+    );
+    if (index >= 0) await audioPlayer.jumpTo(index);
+  }
+
   Future<void> swapActiveSource() async {
-    if (state.tracks.isEmpty || state.activeTrack is! SpotubeFullTrackObject) {
+    if (state.activeTrack is! SpotubeFullTrackObject) {
       return;
     }
 
     final oldState = state;
     await audioPlayer.stop();
 
-    await load(
-      oldState.tracks,
+    await loadQueueItems(
+      oldState.queueItems,
       initialIndex: oldState.currentIndex,
       autoPlay: true,
     );
@@ -419,7 +582,7 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
     await audioPlayer.setLoopMode(oldState.loopMode);
     await _updatePlayerState(
       AudioPlayerStateTableCompanion(
-        tracks: Value(state.tracks),
+        tracks: Value(state.queueItems),
         currentIndex: Value(state.currentIndex),
         collections: Value(state.collections),
         loopMode: Value(state.loopMode),
@@ -430,8 +593,9 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
   }
 
   Future<void> jumpToTrack(SpotubeTrackObject track) async {
-    final index =
-        state.tracks.toList().indexWhere((element) => element.id == track.id);
+    final index = state.queueItems.indexWhere((element) =>
+        element.musicTrack != null &&
+        _compareTracks(element.musicTrack!, track));
     if (index == -1) return;
     await audioPlayer.jumpTo(index);
   }
@@ -440,8 +604,8 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
     if (oldIndex == newIndex ||
         newIndex < 0 ||
         oldIndex < 0 ||
-        newIndex > state.tracks.length - 1 ||
-        oldIndex > state.tracks.length - 1) {
+        newIndex > state.queueItems.length - 1 ||
+        oldIndex > state.queueItems.length - 1) {
       return;
     }
 
@@ -450,7 +614,7 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
 
   Future<void> stop() async {
     state = state.copyWith(
-      tracks: [],
+      queueItems: [],
       currentIndex: 0,
       collections: [],
       loopMode: PlaylistMode.none,
@@ -460,7 +624,7 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
     await audioPlayer.stop();
     await _updatePlayerState(
       AudioPlayerStateTableCompanion(
-        tracks: Value(state.tracks),
+        tracks: Value(state.queueItems),
         currentIndex: const Value(0),
         collections: const Value(<String>[]),
         loopMode: const Value(PlaylistMode.none),

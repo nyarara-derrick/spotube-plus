@@ -64,6 +64,8 @@ class PreferencesTable extends Table {
       .map(const SpotubeColorConverter())();
   TextColumn get layoutMode =>
       textEnum<LayoutMode>().withDefault(Constant(LayoutMode.adaptive.name))();
+  TextColumn get interfaceDensity =>
+      textEnum<InterfaceDensity>().withDefault(const Constant("comfortable"))();
   TextColumn get locale => text()
       .withDefault(
         const Constant('{"languageCode":"system","countryCode":"system"}'),
@@ -104,6 +106,7 @@ class PreferencesTable extends Table {
       closeBehavior: CloseBehavior.close,
       accentColorScheme: SpotubeColor(Colors.slate.value, name: "Slate"),
       layoutMode: LayoutMode.adaptive,
+      interfaceDensity: InterfaceDensity.comfortable,
       locale: const Locale("system", "system"),
       market: Market.US,
       searchMode: SearchMode.youtube,

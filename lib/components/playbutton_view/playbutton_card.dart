@@ -1,6 +1,7 @@
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/image/universal_image.dart';
 import 'package:spotube/extensions/string.dart';
 import 'package:spotube/utils/platform.dart';
@@ -38,7 +39,8 @@ class PlaybuttonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unescapeHtml = description?.unescapeHtml().cleanHtml() ?? "";
-    final scale = context.theme.scaling;
+    final scale =
+        context.theme.scaling * SpotubePlusDensityScope.cardScaleOf(context);
 
     return SizedBox(
       width: 150 * scale,
@@ -50,7 +52,9 @@ class PlaybuttonCard extends StatelessWidget {
                 width: 150 * scale,
                 height: 150 * scale,
                 decoration: BoxDecoration(
-                  borderRadius: context.theme.borderRadiusMd,
+                  borderRadius: BorderRadius.circular(
+                    SpotubePlusTheme.mediaRadius,
+                  ),
                   image: DecorationImage(
                     image: UniversalImage.imageProvider(
                       imageUrl!,
@@ -66,7 +70,9 @@ class PlaybuttonCard extends StatelessWidget {
                 width: 150 * scale,
                 height: 150 * scale,
                 child: ClipRRect(
-                  borderRadius: context.theme.borderRadiusMd,
+                  borderRadius: BorderRadius.circular(
+                    SpotubePlusTheme.mediaRadius,
+                  ),
                   child: image!,
                 ),
               ),
@@ -156,14 +162,25 @@ class PlaybuttonCard extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            style: context.theme.typography.bold.copyWith(
+              color: context.theme.colorScheme.cardForeground,
+            ),
           ),
         ),
         subtitle: Text(
           unescapeHtml.isEmpty ? "\n" : unescapeHtml,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
+          style: context.theme.typography.xSmall.copyWith(
+            color: context.theme.colorScheme.mutedForeground,
+          ),
         ),
         onPressed: onTap,
+        style: SpotubePlusTheme.cardStyle(context),
+        backgroundColor: context.theme.colorScheme.card,
+        borderColor: context.theme.colorScheme.border,
+        gap: SpotubePlusTheme.cardGap *
+            SpotubePlusDensityScope.spacingScaleOf(context),
       ),
     );
   }

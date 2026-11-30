@@ -5,6 +5,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:spotube/components/dialogs/prompt_dialog.dart';
 import 'package:spotube/components/dialogs/select_device_dialog.dart';
 import 'package:spotube/components/track_tile/track_tile.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/extensions/context.dart';
 import 'package:spotube/models/connect/connect.dart';
 import 'package:spotube/pages/search/search.dart';
@@ -25,6 +26,7 @@ class SearchTracksSection extends HookConsumerWidget {
     final playlistNotifier = ref.watch(audioPlayerProvider.notifier);
     final playlist = ref.watch(audioPlayerProvider);
     final theme = Theme.of(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,10 +34,15 @@ class SearchTracksSection extends HookConsumerWidget {
       children: [
         if (tracks.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: EdgeInsets.symmetric(
+              horizontal: SpotubePlusTheme.pageGutter * spacingScale / 2,
+            ),
             child: Text(
               context.l10n.songs,
-              style: theme.typography.h4,
+              style: theme.typography.h4.copyWith(
+                color: theme.colorScheme.foreground,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         if (search.isLoading)

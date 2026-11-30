@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import 'package:spotube/collections/assets.gen.dart';
 import 'package:spotube/collections/routes.gr.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/image/universal_image.dart';
 import 'package:spotube/components/links/artist_link.dart';
 import 'package:spotube/components/links/link_text.dart';
@@ -22,21 +23,27 @@ class PlayerTrackDetails extends HookConsumerWidget {
     final theme = Theme.of(context);
     final mediaQuery = MediaQuery.of(context);
     final playback = ref.watch(audioPlayerProvider);
+    final activeItem = playback.activeQueueItem;
+    final activeTrack = activeItem?.musicTrack ?? track;
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     return Row(
       children: [
-        if (playback.activeTrack != null)
+        if (activeItem != null || activeTrack != null)
           Container(
-            padding: const EdgeInsets.all(6),
-            constraints: const BoxConstraints(
-              maxWidth: 80,
-              maxHeight: 80,
+            padding: EdgeInsets.all(6 * spacingScale),
+            constraints: BoxConstraints(
+              maxWidth: 80 * densityScale,
+              maxHeight: 80 * densityScale,
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(SpotubePlusTheme.mediaRadius),
               child: UniversalImage(
-                path: (track?.album.images)
-                    .asUrlString(placeholder: ImagePlaceholder.albumArt),
+                path: activeItem?.artworkUrl?.toString() ??
+                    (activeTrack?.album.images).asUrlString(
+                      placeholder: ImagePlaceholder.albumArt,
+                    ),
                 placeholder: Assets.images.albumPlaceholder.path,
               ),
             ),
@@ -48,16 +55,22 @@ class PlayerTrackDetails extends HookConsumerWidget {
               children: [
                 const SizedBox(height: 4),
                 Text(
-                  playback.activeTrack?.name ?? "",
+                  activeItem?.title ?? activeTrack?.name ?? "",
                   overflow: TextOverflow.ellipsis,
                   style: theme.typography.normal.copyWith(
-                    color: color,
+                    color: color ?? theme.colorScheme.foreground,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
-                  playback.activeTrack?.artists.asString() ?? "",
+                  activeItem?.musicTrack?.artists.asString() ??
+                      activeItem?.subtitle ??
+                      activeTrack?.artists.asString() ??
+                      "",
                   overflow: TextOverflow.ellipsis,
-                  style: theme.typography.small.copyWith(color: color),
+                  style: theme.typography.small.copyWith(
+                    color: color ?? theme.colorScheme.mutedForeground,
+                  ),
                 )
               ],
             ),
@@ -67,21 +80,30 @@ class PlayerTrackDetails extends HookConsumerWidget {
             flex: 1,
             child: Column(
               children: [
-                LinkText(
-                  playback.activeTrack?.name ?? "",
-                  TrackRoute(trackId: playback.activeTrack?.id ?? ""),
-                  push: true,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.bold, color: color),
-                ),
-                ArtistLink(
-                  artists: playback.activeTrack?.artists ?? [],
-                  onRouteChange: (route) {
-                    context.router.navigateNamed(route);
-                  },
-                  onOverflowArtistClick: () =>
-                      context.navigateTo(TrackRoute(trackId: track!.id)),
-                )
+                if (activeTrack != null) ...[
+                  LinkText(
+                    activeItem?.title ?? activeTrack.name,
+                    TrackRoute(trackId: activeTrack.id),
+                    push: true,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.bold, color: color),
+                  ),
+                  ArtistLink(
+                    artists: activeTrack.artists,
+                    onRouteChange: (route) {
+                      context.router.navigateNamed(route);
+                    },
+                    onOverflowArtistClick: () => context.navigateTo(
+                      TrackRoute(trackId: activeTrack.id),
+                    ),
+                  )
+                ] else
+                  Text(
+                    activeItem?.title ?? "",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.bold, color: color),
+                  )
               ],
             ),
           ),

@@ -4,7 +4,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:spotube/components/dialogs/select_device_dialog.dart';
 import 'package:spotube/components/track_presentation/presentation_props.dart';
 import 'package:spotube/components/track_presentation/presentation_state.dart';
-import 'package:spotube/extensions/list.dart';
 
 import 'package:spotube/models/connect/connect.dart';
 import 'package:spotube/models/metadata/metadata.dart';
@@ -68,7 +67,8 @@ Future<void> Function(SpotubeTrackObject track, int index)
         );
       }
     } else {
-      if (isActive || playlist.tracks.containsBy(track, (a) => a.id)) {
+      if (isActive ||
+          playlist.queueItems.any((item) => item.musicTrack?.id == track.id)) {
         await playlistNotifier.jumpToTrack(track);
       } else {
         final tracks = await options.pagination.onFetchAll();

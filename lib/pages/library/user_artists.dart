@@ -11,6 +11,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:spotube/collections/fake.dart';
 
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/fallbacks/anonymous_fallback.dart';
 import 'package:spotube/components/fallbacks/error_box.dart';
 import 'package:spotube/components/fallbacks/no_default_metadata_plugin.dart';
@@ -38,6 +39,7 @@ class UserArtistsPage extends HookConsumerWidget {
         ref.watch(metadataPluginSavedArtistsProvider.notifier);
 
     final searchText = useState('');
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final filteredArtists = useMemoized(() {
       final artists = artistQuery.asData?.value.items ?? [];
@@ -89,7 +91,9 @@ class UserArtistsPage extends HookConsumerWidget {
           child: InterScrollbar(
             controller: controller,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              padding: EdgeInsets.symmetric(
+                horizontal: SpotubePlusTheme.pageGutter * spacingScale / 2,
+              ),
               child: CustomScrollView(
                 controller: controller,
                 slivers: [
@@ -97,27 +101,44 @@ class UserArtistsPage extends HookConsumerWidget {
                     automaticallyImplyLeading: false,
                     backgroundColor: Theme.of(context).colorScheme.background,
                     floating: true,
-                    flexibleSpace: SizedBox(
-                      height: 48,
-                      child: TextField(
-                        onChanged: (value) => searchText.value = value,
-                        features: const [
-                          InputFeature.leading(Icon(SpotubeIcons.filter)),
-                        ],
-                        placeholder: Text(context.l10n.filter_artist),
+                    flexibleSpace: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal:
+                            SpotubePlusTheme.pageGutter * spacingScale / 2,
+                      ),
+                      child: SizedBox(
+                        height: 48,
+                        child: TextField(
+                          onChanged: (value) => searchText.value = value,
+                          features: const [
+                            InputFeature.leading(Icon(SpotubeIcons.filter)),
+                          ],
+                          placeholder: Text(context.l10n.filter_artist),
+                        ),
                       ),
                     ),
                   ),
-                  const SliverGap(10),
+                  SliverGap(SpotubePlusTheme.tileGap * spacingScale),
                   if (filteredArtists.isNotEmpty || artistQuery.isLoading)
                     SliverLayoutBuilder(builder: (context, constrains) {
+                      final densityScale =
+                          SpotubePlusDensityScope.cardScaleOf(context);
+                      final spacingScale =
+                          SpotubePlusDensityScope.spacingScaleOf(context);
+                      final maxCrossAxisExtent = constrains.crossAxisExtent <
+                              2 * 180 * densityScale + 20 * spacingScale
+                          ? constrains.crossAxisExtent
+                              .clamp(1.0, double.infinity)
+                              .toDouble()
+                          : 200 * densityScale;
                       return SliverGrid.builder(
                         itemCount: filteredArtists.length + 1,
                         gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 200,
-                          mainAxisExtent: constrains.smAndDown ? 225 : 250,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
+                          maxCrossAxisExtent: maxCrossAxisExtent,
+                          mainAxisExtent:
+                              (constrains.smAndDown ? 225 : 250) * densityScale,
+                          crossAxisSpacing: 8 * spacingScale,
+                          mainAxisSpacing: 8 * spacingScale,
                         ),
                         itemBuilder: (context, index) {
                           if (filteredArtists.isNotEmpty &&
@@ -153,10 +174,12 @@ class UserArtistsPage extends HookConsumerWidget {
                     SliverToBoxAdapter(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        spacing: 10,
+                        spacing: SpotubePlusTheme.tileGap * spacingScale,
                         children: [
                           Undraw(
-                            height: 200 * context.theme.scaling,
+                            height: 200 *
+                                context.theme.scaling *
+                                SpotubePlusDensityScope.cardScaleOf(context),
                             illustration: UndrawIllustration.followMeDrone,
                             color: Theme.of(context).colorScheme.primary,
                           ),
@@ -171,10 +194,12 @@ class UserArtistsPage extends HookConsumerWidget {
                     SliverToBoxAdapter(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        spacing: 10,
+                        spacing: SpotubePlusTheme.tileGap * spacingScale,
                         children: [
                           Undraw(
-                            height: 200 * context.theme.scaling,
+                            height: 200 *
+                                context.theme.scaling *
+                                SpotubePlusDensityScope.cardScaleOf(context),
                             illustration: UndrawIllustration.taken,
                             color: Theme.of(context).colorScheme.primary,
                           ),

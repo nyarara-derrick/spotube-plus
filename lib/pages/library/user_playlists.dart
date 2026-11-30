@@ -8,6 +8,7 @@ import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 import 'package:spotube/collections/assets.gen.dart';
 
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/fallbacks/error_box.dart';
 import 'package:spotube/components/fallbacks/no_default_metadata_plugin.dart';
 import 'package:spotube/components/playbutton_view/playbutton_view.dart';
@@ -31,6 +32,7 @@ class UserPlaylistsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final searchText = useState('');
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final authenticated = ref.watch(metadataPluginAuthenticatedProvider);
 
@@ -118,7 +120,9 @@ class UserPlaylistsPage extends HookConsumerWidget {
                 floating: true,
                 backgroundColor: context.theme.colorScheme.background,
                 flexibleSpace: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: SpotubePlusTheme.pageGutter * spacingScale / 2,
+                  ),
                   height: 48,
                   child: TextField(
                     onChanged: (value) => searchText.value = value,
@@ -129,9 +133,11 @@ class UserPlaylistsPage extends HookConsumerWidget {
                   ),
                 ),
               ),
-              const SliverGap(10),
+              SliverGap(SpotubePlusTheme.tileGap * spacingScale),
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: SpotubePlusTheme.pageGutter * spacingScale / 2,
+                ),
                 sliver: PlaybuttonView(
                   leading: const Expanded(
                     child: Row(

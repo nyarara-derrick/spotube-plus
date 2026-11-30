@@ -2,6 +2,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:spotube/collections/fake.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/fallbacks/error_box.dart';
 import 'package:spotube/components/playbutton_view/playbutton_view.dart';
 import 'package:spotube/modules/album/album_card.dart';
@@ -15,6 +16,7 @@ class SearchPageAlbumsTab extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final controller = useScrollController();
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final searchTerm = ref.watch(searchTermStateProvider);
     final searchAlbumsSnapshot =
@@ -36,7 +38,9 @@ class SearchPageAlbumsTab extends HookConsumerWidget {
     return SearchPlaceholder(
       snapshot: searchAlbumsSnapshot,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(
+          horizontal: SpotubePlusTheme.pageGutter * spacingScale,
+        ),
         child: CustomScrollView(
           slivers: [
             PlaybuttonView(

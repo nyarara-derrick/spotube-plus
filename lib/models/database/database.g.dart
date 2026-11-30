@@ -655,6 +655,15 @@ class $PreferencesTableTable extends PreferencesTable
           .withConverter<LayoutMode>(
               $PreferencesTableTable.$converterlayoutMode);
   @override
+  late final GeneratedColumnWithTypeConverter<InterfaceDensity, String>
+      interfaceDensity = GeneratedColumn<String>(
+              'interface_density', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: const Constant("comfortable"))
+          .withConverter<InterfaceDensity>(
+              $PreferencesTableTable.$converterinterfaceDensity);
+  @override
   late final GeneratedColumnWithTypeConverter<Locale, String> locale =
       GeneratedColumn<String>('locale', aliasedName, false,
               type: DriftSqlType.string,
@@ -777,6 +786,7 @@ class $PreferencesTableTable extends PreferencesTable
         closeBehavior,
         accentColorScheme,
         layoutMode,
+        interfaceDensity,
         locale,
         market,
         searchMode,
@@ -923,6 +933,9 @@ class $PreferencesTableTable extends PreferencesTable
       layoutMode: $PreferencesTableTable.$converterlayoutMode.fromSql(
           attachedDatabase.typeMapping.read(
               DriftSqlType.string, data['${effectivePrefix}layout_mode'])!),
+      interfaceDensity: $PreferencesTableTable.$converterinterfaceDensity
+          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
+              data['${effectivePrefix}interface_density'])!),
       locale: $PreferencesTableTable.$converterlocale.fromSql(attachedDatabase
           .typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}locale'])!),
@@ -971,6 +984,9 @@ class $PreferencesTableTable extends PreferencesTable
       const SpotubeColorConverter();
   static JsonTypeConverter2<LayoutMode, String, String> $converterlayoutMode =
       const EnumNameConverter<LayoutMode>(LayoutMode.values);
+  static JsonTypeConverter2<InterfaceDensity, String, String>
+      $converterinterfaceDensity =
+      const EnumNameConverter<InterfaceDensity>(InterfaceDensity.values);
   static TypeConverter<Locale, String> $converterlocale =
       const LocaleConverter();
   static JsonTypeConverter2<Market, String, String> $convertermarket =
@@ -999,6 +1015,7 @@ class PreferencesTableData extends DataClass
   final CloseBehavior closeBehavior;
   final SpotubeColor accentColorScheme;
   final LayoutMode layoutMode;
+  final InterfaceDensity interfaceDensity;
   final Locale locale;
   final Market market;
   final SearchMode searchMode;
@@ -1024,6 +1041,7 @@ class PreferencesTableData extends DataClass
       required this.closeBehavior,
       required this.accentColorScheme,
       required this.layoutMode,
+      required this.interfaceDensity,
       required this.locale,
       required this.market,
       required this.searchMode,
@@ -1060,6 +1078,11 @@ class PreferencesTableData extends DataClass
     {
       map['layout_mode'] = Variable<String>(
           $PreferencesTableTable.$converterlayoutMode.toSql(layoutMode));
+    }
+    {
+      map['interface_density'] = Variable<String>($PreferencesTableTable
+          .$converterinterfaceDensity
+          .toSql(interfaceDensity));
     }
     {
       map['locale'] = Variable<String>(
@@ -1112,6 +1135,7 @@ class PreferencesTableData extends DataClass
       closeBehavior: Value(closeBehavior),
       accentColorScheme: Value(accentColorScheme),
       layoutMode: Value(layoutMode),
+      interfaceDensity: Value(interfaceDensity),
       locale: Value(locale),
       market: Value(market),
       searchMode: Value(searchMode),
@@ -1148,6 +1172,8 @@ class PreferencesTableData extends DataClass
           serializer.fromJson<SpotubeColor>(json['accentColorScheme']),
       layoutMode: $PreferencesTableTable.$converterlayoutMode
           .fromJson(serializer.fromJson<String>(json['layoutMode'])),
+      interfaceDensity: $PreferencesTableTable.$converterinterfaceDensity
+          .fromJson(serializer.fromJson<String>(json['interfaceDensity'])),
       locale: serializer.fromJson<Locale>(json['locale']),
       market: $PreferencesTableTable.$convertermarket
           .fromJson(serializer.fromJson<String>(json['market'])),
@@ -1185,6 +1211,9 @@ class PreferencesTableData extends DataClass
       'accentColorScheme': serializer.toJson<SpotubeColor>(accentColorScheme),
       'layoutMode': serializer.toJson<String>(
           $PreferencesTableTable.$converterlayoutMode.toJson(layoutMode)),
+      'interfaceDensity': serializer.toJson<String>($PreferencesTableTable
+          .$converterinterfaceDensity
+          .toJson(interfaceDensity)),
       'locale': serializer.toJson<Locale>(locale),
       'market': serializer.toJson<String>(
           $PreferencesTableTable.$convertermarket.toJson(market)),
@@ -1219,6 +1248,7 @@ class PreferencesTableData extends DataClass
           CloseBehavior? closeBehavior,
           SpotubeColor? accentColorScheme,
           LayoutMode? layoutMode,
+          InterfaceDensity? interfaceDensity,
           Locale? locale,
           Market? market,
           SearchMode? searchMode,
@@ -1244,6 +1274,7 @@ class PreferencesTableData extends DataClass
         closeBehavior: closeBehavior ?? this.closeBehavior,
         accentColorScheme: accentColorScheme ?? this.accentColorScheme,
         layoutMode: layoutMode ?? this.layoutMode,
+        interfaceDensity: interfaceDensity ?? this.interfaceDensity,
         locale: locale ?? this.locale,
         market: market ?? this.market,
         searchMode: searchMode ?? this.searchMode,
@@ -1290,6 +1321,9 @@ class PreferencesTableData extends DataClass
           : this.accentColorScheme,
       layoutMode:
           data.layoutMode.present ? data.layoutMode.value : this.layoutMode,
+      interfaceDensity: data.interfaceDensity.present
+          ? data.interfaceDensity.value
+          : this.interfaceDensity,
       locale: data.locale.present ? data.locale.value : this.locale,
       market: data.market.present ? data.market.value : this.market,
       searchMode:
@@ -1337,6 +1371,7 @@ class PreferencesTableData extends DataClass
           ..write('closeBehavior: $closeBehavior, ')
           ..write('accentColorScheme: $accentColorScheme, ')
           ..write('layoutMode: $layoutMode, ')
+          ..write('interfaceDensity: $interfaceDensity, ')
           ..write('locale: $locale, ')
           ..write('market: $market, ')
           ..write('searchMode: $searchMode, ')
@@ -1367,6 +1402,7 @@ class PreferencesTableData extends DataClass
         closeBehavior,
         accentColorScheme,
         layoutMode,
+        interfaceDensity,
         locale,
         market,
         searchMode,
@@ -1396,6 +1432,7 @@ class PreferencesTableData extends DataClass
           other.closeBehavior == this.closeBehavior &&
           other.accentColorScheme == this.accentColorScheme &&
           other.layoutMode == this.layoutMode &&
+          other.interfaceDensity == this.interfaceDensity &&
           other.locale == this.locale &&
           other.market == this.market &&
           other.searchMode == this.searchMode &&
@@ -1423,6 +1460,7 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
   final Value<CloseBehavior> closeBehavior;
   final Value<SpotubeColor> accentColorScheme;
   final Value<LayoutMode> layoutMode;
+  final Value<InterfaceDensity> interfaceDensity;
   final Value<Locale> locale;
   final Value<Market> market;
   final Value<SearchMode> searchMode;
@@ -1448,6 +1486,7 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
     this.closeBehavior = const Value.absent(),
     this.accentColorScheme = const Value.absent(),
     this.layoutMode = const Value.absent(),
+    this.interfaceDensity = const Value.absent(),
     this.locale = const Value.absent(),
     this.market = const Value.absent(),
     this.searchMode = const Value.absent(),
@@ -1474,6 +1513,7 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
     this.closeBehavior = const Value.absent(),
     this.accentColorScheme = const Value.absent(),
     this.layoutMode = const Value.absent(),
+    this.interfaceDensity = const Value.absent(),
     this.locale = const Value.absent(),
     this.market = const Value.absent(),
     this.searchMode = const Value.absent(),
@@ -1500,6 +1540,7 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
     Expression<String>? closeBehavior,
     Expression<String>? accentColorScheme,
     Expression<String>? layoutMode,
+    Expression<String>? interfaceDensity,
     Expression<String>? locale,
     Expression<String>? market,
     Expression<String>? searchMode,
@@ -1527,6 +1568,7 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
       if (closeBehavior != null) 'close_behavior': closeBehavior,
       if (accentColorScheme != null) 'accent_color_scheme': accentColorScheme,
       if (layoutMode != null) 'layout_mode': layoutMode,
+      if (interfaceDensity != null) 'interface_density': interfaceDensity,
       if (locale != null) 'locale': locale,
       if (market != null) 'market': market,
       if (searchMode != null) 'search_mode': searchMode,
@@ -1557,6 +1599,7 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
       Value<CloseBehavior>? closeBehavior,
       Value<SpotubeColor>? accentColorScheme,
       Value<LayoutMode>? layoutMode,
+      Value<InterfaceDensity>? interfaceDensity,
       Value<Locale>? locale,
       Value<Market>? market,
       Value<SearchMode>? searchMode,
@@ -1582,6 +1625,7 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
       closeBehavior: closeBehavior ?? this.closeBehavior,
       accentColorScheme: accentColorScheme ?? this.accentColorScheme,
       layoutMode: layoutMode ?? this.layoutMode,
+      interfaceDensity: interfaceDensity ?? this.interfaceDensity,
       locale: locale ?? this.locale,
       market: market ?? this.market,
       searchMode: searchMode ?? this.searchMode,
@@ -1638,6 +1682,11 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
     if (layoutMode.present) {
       map['layout_mode'] = Variable<String>(
           $PreferencesTableTable.$converterlayoutMode.toSql(layoutMode.value));
+    }
+    if (interfaceDensity.present) {
+      map['interface_density'] = Variable<String>($PreferencesTableTable
+          .$converterinterfaceDensity
+          .toSql(interfaceDensity.value));
     }
     if (locale.present) {
       map['locale'] = Variable<String>(
@@ -1703,6 +1752,7 @@ class PreferencesTableCompanion extends UpdateCompanion<PreferencesTableData> {
           ..write('closeBehavior: $closeBehavior, ')
           ..write('accentColorScheme: $accentColorScheme, ')
           ..write('layoutMode: $layoutMode, ')
+          ..write('interfaceDensity: $interfaceDensity, ')
           ..write('locale: $locale, ')
           ..write('market: $market, ')
           ..write('searchMode: $searchMode, ')
@@ -2637,12 +2687,12 @@ class $AudioPlayerStateTableTable extends AudioPlayerStateTable
           .withConverter<List<String>>(
               $AudioPlayerStateTableTable.$convertercollections);
   @override
-  late final GeneratedColumnWithTypeConverter<List<SpotubeTrackObject>, String>
+  late final GeneratedColumnWithTypeConverter<List<PlaybackQueueItem>, String>
       tracks = GeneratedColumn<String>('tracks', aliasedName, false,
               type: DriftSqlType.string,
               requiredDuringInsert: false,
               defaultValue: const Constant("[]"))
-          .withConverter<List<SpotubeTrackObject>>(
+          .withConverter<List<PlaybackQueueItem>>(
               $AudioPlayerStateTableTable.$convertertracks);
   static const VerificationMeta _currentIndexMeta =
       const VerificationMeta('currentIndex');
@@ -2726,8 +2776,8 @@ class $AudioPlayerStateTableTable extends AudioPlayerStateTable
       const EnumNameConverter<PlaylistMode>(PlaylistMode.values);
   static TypeConverter<List<String>, String> $convertercollections =
       const StringListConverter();
-  static TypeConverter<List<SpotubeTrackObject>, String> $convertertracks =
-      const SpotubeTrackObjectListConverter();
+  static TypeConverter<List<PlaybackQueueItem>, String> $convertertracks =
+      const PlaybackQueueItemListConverter();
 }
 
 class AudioPlayerStateTableData extends DataClass
@@ -2737,7 +2787,7 @@ class AudioPlayerStateTableData extends DataClass
   final PlaylistMode loopMode;
   final bool shuffled;
   final List<String> collections;
-  final List<SpotubeTrackObject> tracks;
+  final List<PlaybackQueueItem> tracks;
   final int currentIndex;
   const AudioPlayerStateTableData(
       {required this.id,
@@ -2791,7 +2841,7 @@ class AudioPlayerStateTableData extends DataClass
           .fromJson(serializer.fromJson<String>(json['loopMode'])),
       shuffled: serializer.fromJson<bool>(json['shuffled']),
       collections: serializer.fromJson<List<String>>(json['collections']),
-      tracks: serializer.fromJson<List<SpotubeTrackObject>>(json['tracks']),
+      tracks: serializer.fromJson<List<PlaybackQueueItem>>(json['tracks']),
       currentIndex: serializer.fromJson<int>(json['currentIndex']),
     );
   }
@@ -2805,7 +2855,7 @@ class AudioPlayerStateTableData extends DataClass
           $AudioPlayerStateTableTable.$converterloopMode.toJson(loopMode)),
       'shuffled': serializer.toJson<bool>(shuffled),
       'collections': serializer.toJson<List<String>>(collections),
-      'tracks': serializer.toJson<List<SpotubeTrackObject>>(tracks),
+      'tracks': serializer.toJson<List<PlaybackQueueItem>>(tracks),
       'currentIndex': serializer.toJson<int>(currentIndex),
     };
   }
@@ -2816,7 +2866,7 @@ class AudioPlayerStateTableData extends DataClass
           PlaylistMode? loopMode,
           bool? shuffled,
           List<String>? collections,
-          List<SpotubeTrackObject>? tracks,
+          List<PlaybackQueueItem>? tracks,
           int? currentIndex}) =>
       AudioPlayerStateTableData(
         id: id ?? this.id,
@@ -2880,7 +2930,7 @@ class AudioPlayerStateTableCompanion
   final Value<PlaylistMode> loopMode;
   final Value<bool> shuffled;
   final Value<List<String>> collections;
-  final Value<List<SpotubeTrackObject>> tracks;
+  final Value<List<PlaybackQueueItem>> tracks;
   final Value<int> currentIndex;
   const AudioPlayerStateTableCompanion({
     this.id = const Value.absent(),
@@ -2929,7 +2979,7 @@ class AudioPlayerStateTableCompanion
       Value<PlaylistMode>? loopMode,
       Value<bool>? shuffled,
       Value<List<String>>? collections,
-      Value<List<SpotubeTrackObject>>? tracks,
+      Value<List<PlaybackQueueItem>>? tracks,
       Value<int>? currentIndex}) {
     return AudioPlayerStateTableCompanion(
       id: id ?? this.id,
@@ -4123,6 +4173,323 @@ class PluginsTableCompanion extends UpdateCompanion<PluginsTableData> {
   }
 }
 
+class $PodcastProgressTableTable extends PodcastProgressTable
+    with TableInfo<$PodcastProgressTableTable, PodcastProgressTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PodcastProgressTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _episodeKeyMeta =
+      const VerificationMeta('episodeKey');
+  @override
+  late final GeneratedColumn<String> episodeKey = GeneratedColumn<String>(
+      'episode_key', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+  static const VerificationMeta _positionMsMeta =
+      const VerificationMeta('positionMs');
+  @override
+  late final GeneratedColumn<int> positionMs = GeneratedColumn<int>(
+      'position_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _durationMsMeta =
+      const VerificationMeta('durationMs');
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+      'duration_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, episodeKey, positionMs, durationMs, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'podcast_progress_table';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<PodcastProgressTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('episode_key')) {
+      context.handle(
+          _episodeKeyMeta,
+          episodeKey.isAcceptableOrUnknown(
+              data['episode_key']!, _episodeKeyMeta));
+    } else if (isInserting) {
+      context.missing(_episodeKeyMeta);
+    }
+    if (data.containsKey('position_ms')) {
+      context.handle(
+          _positionMsMeta,
+          positionMs.isAcceptableOrUnknown(
+              data['position_ms']!, _positionMsMeta));
+    } else if (isInserting) {
+      context.missing(_positionMsMeta);
+    }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+          _durationMsMeta,
+          durationMs.isAcceptableOrUnknown(
+              data['duration_ms']!, _durationMsMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PodcastProgressTableData map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PodcastProgressTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      episodeKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}episode_key'])!,
+      positionMs: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}position_ms'])!,
+      durationMs: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duration_ms']),
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $PodcastProgressTableTable createAlias(String alias) {
+    return $PodcastProgressTableTable(attachedDatabase, alias);
+  }
+}
+
+class PodcastProgressTableData extends DataClass
+    implements Insertable<PodcastProgressTableData> {
+  final int id;
+  final String episodeKey;
+  final int positionMs;
+  final int? durationMs;
+  final DateTime updatedAt;
+  const PodcastProgressTableData(
+      {required this.id,
+      required this.episodeKey,
+      required this.positionMs,
+      this.durationMs,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['episode_key'] = Variable<String>(episodeKey);
+    map['position_ms'] = Variable<int>(positionMs);
+    if (!nullToAbsent || durationMs != null) {
+      map['duration_ms'] = Variable<int>(durationMs);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PodcastProgressTableCompanion toCompanion(bool nullToAbsent) {
+    return PodcastProgressTableCompanion(
+      id: Value(id),
+      episodeKey: Value(episodeKey),
+      positionMs: Value(positionMs),
+      durationMs: durationMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(durationMs),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PodcastProgressTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PodcastProgressTableData(
+      id: serializer.fromJson<int>(json['id']),
+      episodeKey: serializer.fromJson<String>(json['episodeKey']),
+      positionMs: serializer.fromJson<int>(json['positionMs']),
+      durationMs: serializer.fromJson<int?>(json['durationMs']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'episodeKey': serializer.toJson<String>(episodeKey),
+      'positionMs': serializer.toJson<int>(positionMs),
+      'durationMs': serializer.toJson<int?>(durationMs),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PodcastProgressTableData copyWith(
+          {int? id,
+          String? episodeKey,
+          int? positionMs,
+          Value<int?> durationMs = const Value.absent(),
+          DateTime? updatedAt}) =>
+      PodcastProgressTableData(
+        id: id ?? this.id,
+        episodeKey: episodeKey ?? this.episodeKey,
+        positionMs: positionMs ?? this.positionMs,
+        durationMs: durationMs.present ? durationMs.value : this.durationMs,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  PodcastProgressTableData copyWithCompanion(
+      PodcastProgressTableCompanion data) {
+    return PodcastProgressTableData(
+      id: data.id.present ? data.id.value : this.id,
+      episodeKey:
+          data.episodeKey.present ? data.episodeKey.value : this.episodeKey,
+      positionMs:
+          data.positionMs.present ? data.positionMs.value : this.positionMs,
+      durationMs:
+          data.durationMs.present ? data.durationMs.value : this.durationMs,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PodcastProgressTableData(')
+          ..write('id: $id, ')
+          ..write('episodeKey: $episodeKey, ')
+          ..write('positionMs: $positionMs, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, episodeKey, positionMs, durationMs, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PodcastProgressTableData &&
+          other.id == this.id &&
+          other.episodeKey == this.episodeKey &&
+          other.positionMs == this.positionMs &&
+          other.durationMs == this.durationMs &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PodcastProgressTableCompanion
+    extends UpdateCompanion<PodcastProgressTableData> {
+  final Value<int> id;
+  final Value<String> episodeKey;
+  final Value<int> positionMs;
+  final Value<int?> durationMs;
+  final Value<DateTime> updatedAt;
+  const PodcastProgressTableCompanion({
+    this.id = const Value.absent(),
+    this.episodeKey = const Value.absent(),
+    this.positionMs = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  PodcastProgressTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String episodeKey,
+    required int positionMs,
+    this.durationMs = const Value.absent(),
+    required DateTime updatedAt,
+  })  : episodeKey = Value(episodeKey),
+        positionMs = Value(positionMs),
+        updatedAt = Value(updatedAt);
+  static Insertable<PodcastProgressTableData> custom({
+    Expression<int>? id,
+    Expression<String>? episodeKey,
+    Expression<int>? positionMs,
+    Expression<int>? durationMs,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (episodeKey != null) 'episode_key': episodeKey,
+      if (positionMs != null) 'position_ms': positionMs,
+      if (durationMs != null) 'duration_ms': durationMs,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  PodcastProgressTableCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? episodeKey,
+      Value<int>? positionMs,
+      Value<int?>? durationMs,
+      Value<DateTime>? updatedAt}) {
+    return PodcastProgressTableCompanion(
+      id: id ?? this.id,
+      episodeKey: episodeKey ?? this.episodeKey,
+      positionMs: positionMs ?? this.positionMs,
+      durationMs: durationMs ?? this.durationMs,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (episodeKey.present) {
+      map['episode_key'] = Variable<String>(episodeKey.value);
+    }
+    if (positionMs.present) {
+      map['position_ms'] = Variable<int>(positionMs.value);
+    }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PodcastProgressTableCompanion(')
+          ..write('id: $id, ')
+          ..write('episodeKey: $episodeKey, ')
+          ..write('positionMs: $positionMs, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4141,6 +4508,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HistoryTableTable historyTable = $HistoryTableTable(this);
   late final $LyricsTableTable lyricsTable = $LyricsTableTable(this);
   late final $PluginsTableTable pluginsTable = $PluginsTableTable(this);
+  late final $PodcastProgressTableTable podcastProgressTable =
+      $PodcastProgressTableTable(this);
   late final Index uniqueBlacklist = Index('unique_blacklist',
       'CREATE UNIQUE INDEX unique_blacklist ON blacklist_table (element_type, element_id)');
   @override
@@ -4158,6 +4527,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         historyTable,
         lyricsTable,
         pluginsTable,
+        podcastProgressTable,
         uniqueBlacklist
       ];
 }
@@ -4493,6 +4863,7 @@ typedef $$PreferencesTableTableCreateCompanionBuilder
   Value<CloseBehavior> closeBehavior,
   Value<SpotubeColor> accentColorScheme,
   Value<LayoutMode> layoutMode,
+  Value<InterfaceDensity> interfaceDensity,
   Value<Locale> locale,
   Value<Market> market,
   Value<SearchMode> searchMode,
@@ -4520,6 +4891,7 @@ typedef $$PreferencesTableTableUpdateCompanionBuilder
   Value<CloseBehavior> closeBehavior,
   Value<SpotubeColor> accentColorScheme,
   Value<LayoutMode> layoutMode,
+  Value<InterfaceDensity> interfaceDensity,
   Value<Locale> locale,
   Value<Market> market,
   Value<SearchMode> searchMode,
@@ -4586,6 +4958,11 @@ class $$PreferencesTableTableFilterComposer
   ColumnWithTypeConverterFilters<LayoutMode, LayoutMode, String>
       get layoutMode => $composableBuilder(
           column: $table.layoutMode,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<InterfaceDensity, InterfaceDensity, String>
+      get interfaceDensity => $composableBuilder(
+          column: $table.interfaceDensity,
           builder: (column) => ColumnWithTypeConverterFilters(column));
 
   ColumnWithTypeConverterFilters<Locale, Locale, String> get locale =>
@@ -4694,6 +5071,10 @@ class $$PreferencesTableTableOrderingComposer
   ColumnOrderings<String> get layoutMode => $composableBuilder(
       column: $table.layoutMode, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get interfaceDensity => $composableBuilder(
+      column: $table.interfaceDensity,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get locale => $composableBuilder(
       column: $table.locale, builder: (column) => ColumnOrderings(column));
 
@@ -4786,6 +5167,10 @@ class $$PreferencesTableTableAnnotationComposer
       $composableBuilder(
           column: $table.layoutMode, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<InterfaceDensity, String>
+      get interfaceDensity => $composableBuilder(
+          column: $table.interfaceDensity, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<Locale, String> get locale =>
       $composableBuilder(column: $table.locale, builder: (column) => column);
 
@@ -4868,6 +5253,7 @@ class $$PreferencesTableTableTableManager extends RootTableManager<
             Value<CloseBehavior> closeBehavior = const Value.absent(),
             Value<SpotubeColor> accentColorScheme = const Value.absent(),
             Value<LayoutMode> layoutMode = const Value.absent(),
+            Value<InterfaceDensity> interfaceDensity = const Value.absent(),
             Value<Locale> locale = const Value.absent(),
             Value<Market> market = const Value.absent(),
             Value<SearchMode> searchMode = const Value.absent(),
@@ -4895,6 +5281,7 @@ class $$PreferencesTableTableTableManager extends RootTableManager<
             closeBehavior: closeBehavior,
             accentColorScheme: accentColorScheme,
             layoutMode: layoutMode,
+            interfaceDensity: interfaceDensity,
             locale: locale,
             market: market,
             searchMode: searchMode,
@@ -4921,6 +5308,7 @@ class $$PreferencesTableTableTableManager extends RootTableManager<
             Value<CloseBehavior> closeBehavior = const Value.absent(),
             Value<SpotubeColor> accentColorScheme = const Value.absent(),
             Value<LayoutMode> layoutMode = const Value.absent(),
+            Value<InterfaceDensity> interfaceDensity = const Value.absent(),
             Value<Locale> locale = const Value.absent(),
             Value<Market> market = const Value.absent(),
             Value<SearchMode> searchMode = const Value.absent(),
@@ -4948,6 +5336,7 @@ class $$PreferencesTableTableTableManager extends RootTableManager<
             closeBehavior: closeBehavior,
             accentColorScheme: accentColorScheme,
             layoutMode: layoutMode,
+            interfaceDensity: interfaceDensity,
             locale: locale,
             market: market,
             searchMode: searchMode,
@@ -5489,7 +5878,7 @@ typedef $$AudioPlayerStateTableTableCreateCompanionBuilder
   required PlaylistMode loopMode,
   required bool shuffled,
   required List<String> collections,
-  Value<List<SpotubeTrackObject>> tracks,
+  Value<List<PlaybackQueueItem>> tracks,
   Value<int> currentIndex,
 });
 typedef $$AudioPlayerStateTableTableUpdateCompanionBuilder
@@ -5499,7 +5888,7 @@ typedef $$AudioPlayerStateTableTableUpdateCompanionBuilder
   Value<PlaylistMode> loopMode,
   Value<bool> shuffled,
   Value<List<String>> collections,
-  Value<List<SpotubeTrackObject>> tracks,
+  Value<List<PlaybackQueueItem>> tracks,
   Value<int> currentIndex,
 });
 
@@ -5531,8 +5920,8 @@ class $$AudioPlayerStateTableTableFilterComposer
           column: $table.collections,
           builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnWithTypeConverterFilters<List<SpotubeTrackObject>,
-          List<SpotubeTrackObject>, String>
+  ColumnWithTypeConverterFilters<List<PlaybackQueueItem>,
+          List<PlaybackQueueItem>, String>
       get tracks => $composableBuilder(
           column: $table.tracks,
           builder: (column) => ColumnWithTypeConverterFilters(column));
@@ -5598,7 +5987,7 @@ class $$AudioPlayerStateTableTableAnnotationComposer
       $composableBuilder(
           column: $table.collections, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<List<SpotubeTrackObject>, String>
+  GeneratedColumnWithTypeConverter<List<PlaybackQueueItem>, String>
       get tracks => $composableBuilder(
           column: $table.tracks, builder: (column) => column);
 
@@ -5642,7 +6031,7 @@ class $$AudioPlayerStateTableTableTableManager extends RootTableManager<
             Value<PlaylistMode> loopMode = const Value.absent(),
             Value<bool> shuffled = const Value.absent(),
             Value<List<String>> collections = const Value.absent(),
-            Value<List<SpotubeTrackObject>> tracks = const Value.absent(),
+            Value<List<PlaybackQueueItem>> tracks = const Value.absent(),
             Value<int> currentIndex = const Value.absent(),
           }) =>
               AudioPlayerStateTableCompanion(
@@ -5660,7 +6049,7 @@ class $$AudioPlayerStateTableTableTableManager extends RootTableManager<
             required PlaylistMode loopMode,
             required bool shuffled,
             required List<String> collections,
-            Value<List<SpotubeTrackObject>> tracks = const Value.absent(),
+            Value<List<PlaybackQueueItem>> tracks = const Value.absent(),
             Value<int> currentIndex = const Value.absent(),
           }) =>
               AudioPlayerStateTableCompanion.insert(
@@ -6289,6 +6678,179 @@ typedef $$PluginsTableTableProcessedTableManager = ProcessedTableManager<
     ),
     PluginsTableData,
     PrefetchHooks Function()>;
+typedef $$PodcastProgressTableTableCreateCompanionBuilder
+    = PodcastProgressTableCompanion Function({
+  Value<int> id,
+  required String episodeKey,
+  required int positionMs,
+  Value<int?> durationMs,
+  required DateTime updatedAt,
+});
+typedef $$PodcastProgressTableTableUpdateCompanionBuilder
+    = PodcastProgressTableCompanion Function({
+  Value<int> id,
+  Value<String> episodeKey,
+  Value<int> positionMs,
+  Value<int?> durationMs,
+  Value<DateTime> updatedAt,
+});
+
+class $$PodcastProgressTableTableFilterComposer
+    extends Composer<_$AppDatabase, $PodcastProgressTableTable> {
+  $$PodcastProgressTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get episodeKey => $composableBuilder(
+      column: $table.episodeKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get positionMs => $composableBuilder(
+      column: $table.positionMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+      column: $table.durationMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$PodcastProgressTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $PodcastProgressTableTable> {
+  $$PodcastProgressTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get episodeKey => $composableBuilder(
+      column: $table.episodeKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get positionMs => $composableBuilder(
+      column: $table.positionMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+      column: $table.durationMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$PodcastProgressTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PodcastProgressTableTable> {
+  $$PodcastProgressTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get episodeKey => $composableBuilder(
+      column: $table.episodeKey, builder: (column) => column);
+
+  GeneratedColumn<int> get positionMs => $composableBuilder(
+      column: $table.positionMs, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+      column: $table.durationMs, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PodcastProgressTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $PodcastProgressTableTable,
+    PodcastProgressTableData,
+    $$PodcastProgressTableTableFilterComposer,
+    $$PodcastProgressTableTableOrderingComposer,
+    $$PodcastProgressTableTableAnnotationComposer,
+    $$PodcastProgressTableTableCreateCompanionBuilder,
+    $$PodcastProgressTableTableUpdateCompanionBuilder,
+    (
+      PodcastProgressTableData,
+      BaseReferences<_$AppDatabase, $PodcastProgressTableTable,
+          PodcastProgressTableData>
+    ),
+    PodcastProgressTableData,
+    PrefetchHooks Function()> {
+  $$PodcastProgressTableTableTableManager(
+      _$AppDatabase db, $PodcastProgressTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PodcastProgressTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PodcastProgressTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PodcastProgressTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> episodeKey = const Value.absent(),
+            Value<int> positionMs = const Value.absent(),
+            Value<int?> durationMs = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) =>
+              PodcastProgressTableCompanion(
+            id: id,
+            episodeKey: episodeKey,
+            positionMs: positionMs,
+            durationMs: durationMs,
+            updatedAt: updatedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String episodeKey,
+            required int positionMs,
+            Value<int?> durationMs = const Value.absent(),
+            required DateTime updatedAt,
+          }) =>
+              PodcastProgressTableCompanion.insert(
+            id: id,
+            episodeKey: episodeKey,
+            positionMs: positionMs,
+            durationMs: durationMs,
+            updatedAt: updatedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$PodcastProgressTableTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $PodcastProgressTableTable,
+        PodcastProgressTableData,
+        $$PodcastProgressTableTableFilterComposer,
+        $$PodcastProgressTableTableOrderingComposer,
+        $$PodcastProgressTableTableAnnotationComposer,
+        $$PodcastProgressTableTableCreateCompanionBuilder,
+        $$PodcastProgressTableTableUpdateCompanionBuilder,
+        (
+          PodcastProgressTableData,
+          BaseReferences<_$AppDatabase, $PodcastProgressTableTable,
+              PodcastProgressTableData>
+        ),
+        PodcastProgressTableData,
+        PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6313,4 +6875,6 @@ class $AppDatabaseManager {
       $$LyricsTableTableTableManager(_db, _db.lyricsTable);
   $$PluginsTableTableTableManager get pluginsTable =>
       $$PluginsTableTableTableManager(_db, _db.pluginsTable);
+  $$PodcastProgressTableTableTableManager get podcastProgressTable =>
+      $$PodcastProgressTableTableTableManager(_db, _db.podcastProgressTable);
 }

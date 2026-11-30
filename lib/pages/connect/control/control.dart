@@ -9,6 +9,7 @@ import 'package:spotube/collections/routes.gr.dart';
 import 'package:spotube/collections/spotube_icons.dart';
 import 'package:spotube/models/connect/connect.dart';
 import 'package:spotube/models/metadata/metadata.dart';
+import 'package:spotube/models/playback/playback_queue_item.dart';
 import 'package:spotube/modules/player/player_queue.dart';
 import 'package:spotube/modules/player/volume_slider.dart';
 import 'package:spotube/components/image/universal_image.dart';
@@ -32,12 +33,16 @@ class RemotePlayerQueue extends ConsumerWidget {
     return PlayerQueue(
       playlist: playlist,
       floating: true,
-      onJump: (track) async {
-        final index = playlist.tracks.toList().indexOf(track);
-        connectNotifier.jumpTo(index);
+      onJump: (item) async {
+        final index = playlist.queueItems.indexWhere(
+          (queueItem) => queueItem.identityKey == item.identityKey,
+        );
+        if (index >= 0) connectNotifier.jumpTo(index);
       },
-      onRemove: (track) async {
-        await connectNotifier.removeTrack(track);
+      onRemove: (item) async {
+        await connectNotifier.removeTrack(
+          item is PodcastQueueItem ? item.identityKey : item.id,
+        );
       },
       onStop: () async => connectNotifier.stop(),
       onReorder: (oldIndex, newIndex) async {

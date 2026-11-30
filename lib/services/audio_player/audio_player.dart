@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:media_kit/media_kit.dart' hide Track;
 import 'package:spotube/models/metadata/metadata.dart';
+import 'package:spotube/models/playback/playback_queue_item.dart';
 import 'package:spotube/services/logger/logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spotube/services/audio_player/custom_player.dart';
@@ -21,23 +22,45 @@ class SpotubeMedia extends mk.Media {
   static String get _host =>
       kIsWindows ? "localhost" : InternetAddress.anyIPv4.address;
 
-  final SpotubeTrackObject track;
-  SpotubeMedia(this.track)
+  final PlaybackQueueItem item;
+  SpotubeTrackObject? get track => item.musicTrack;
+
+  SpotubeMedia(SpotubeTrackObject track)
       : assert(
           track is SpotubeLocalTrackObject || track is SpotubeFullTrackObject,
-          "Track must be a either a local track or a full track object with ISRC",
+          "Track must be either a local track or a full track object",
         ),
-        // If the track is a local track, use its path, otherwise use the server URL
+        item = MusicQueueItem(track),
         super(
-          track is SpotubeLocalTrackObject
-              ? track.path
-              : "http://$_host:$serverPort/stream/${track.id}",
-          extras: track.toJson(),
+          _musicUri(track),
+          extras: MusicQueueItem(track).toJson(),
         );
+
+  SpotubeMedia.queueItem(this.item)
+      : super(_mediaUri(item), extras: item.toJson());
+
+  static String _musicUri(SpotubeTrackObject track) =>
+      track is SpotubeLocalTrackObject
+          ? track.path
+          : "http://$_host:$serverPort/stream/${track.id}";
+
+  static String _mediaUri(PlaybackQueueItem item) {
+    if (item case PodcastQueueItem(:final episode)) {
+      final uri = episode.enclosureUrl;
+      if (!uri.hasAuthority ||
+          (uri.scheme != 'http' && uri.scheme != 'https')) {
+        throw ArgumentError.value(uri, 'enclosureUrl', 'Invalid audio URL');
+      }
+      return uri.toString();
+    }
+    return _musicUri(item.musicTrack!);
+  }
 
   factory SpotubeMedia.media(Media media) {
     assert(media.extras != null, "[Media] must have extra metadata set");
-    return SpotubeMedia(SpotubeTrackObject.fromJson(media.extras!));
+    return SpotubeMedia.queueItem(
+      PlaybackQueueItem.fromJson(Map<String, dynamic>.from(media.extras!)),
+    );
   }
 }
 

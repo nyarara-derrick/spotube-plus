@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:spotube/collections/routes.gr.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/fallbacks/error_box.dart';
 import 'package:spotube/components/fallbacks/no_default_metadata_plugin.dart';
 import 'package:spotube/components/horizontal_playbutton_card_view/horizontal_playbutton_card_view.dart';
@@ -20,27 +21,29 @@ class HomePageBrowseSection extends HookConsumerWidget {
     final browseSections = ref.watch(metadataPluginBrowseSectionsProvider);
     final sections = browseSections.asData?.value.items;
     final ThemeData(:colorScheme) = Theme.of(context);
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     if (browseSections.isLoading) {
       return SliverToBoxAdapter(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 16,
+          spacing: SpotubePlusTheme.sectionGap * spacingScale,
           children: [
             Undraw(
-              height: 200,
+              height: 200 * Theme.of(context).scaling * densityScale,
               illustration: UndrawIllustration.process,
               color: colorScheme.primary,
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
+              spacing: SpotubePlusTheme.tileGap * spacingScale,
               children: [
                 const CircularProgressIndicator(),
                 Text(context.l10n.building_your_timeline).muted,
               ],
             ),
-            const Gap(16),
+            Gap(SpotubePlusTheme.sectionGap * spacingScale),
           ],
         ),
       );

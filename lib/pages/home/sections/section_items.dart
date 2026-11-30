@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/playbutton_view/playbutton_card.dart';
 import 'package:spotube/components/waypoint.dart';
 import 'package:spotube/models/metadata/metadata.dart';
@@ -38,6 +39,8 @@ class HomeBrowseSectionItemsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final scale = context.theme.scaling;
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final sectionItems =
         ref.watch(metadataPluginBrowseSectionItemsProvider(sectionId));
@@ -61,17 +64,21 @@ class HomeBrowseSectionItemsPage extends HookConsumerWidget {
             )
           ],
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            padding: EdgeInsets.symmetric(
+              horizontal: SpotubePlusTheme.pageGutter * spacingScale / 2,
+            ),
             child: CustomScrollView(
               controller: controller,
               slivers: [
                 SliverGrid.builder(
                   itemCount: isLoading ? 6 : itemCount + 1,
                   gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 150 * scale,
-                    mainAxisExtent: 225 * scale,
-                    crossAxisSpacing: 12 * scale,
-                    mainAxisSpacing: 12 * scale,
+                    maxCrossAxisExtent: 150 * scale * densityScale,
+                    mainAxisExtent: 225 * scale * densityScale,
+                    crossAxisSpacing:
+                        SpotubePlusTheme.gridGap * scale * spacingScale,
+                    mainAxisSpacing:
+                        SpotubePlusTheme.gridGap * scale * spacingScale,
                   ),
                   itemBuilder: (context, index) {
                     if (isLoading) {

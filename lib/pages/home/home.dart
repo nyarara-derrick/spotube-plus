@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:spotube/collections/routes.gr.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/models/database/database.dart';
 import 'package:spotube/modules/connect/connect_device.dart';
 import 'package:spotube/modules/home/sections/featured.dart';
@@ -28,6 +29,7 @@ class HomePage extends HookConsumerWidget {
     final mediaQuery = MediaQuery.of(context);
     final layoutMode =
         ref.watch(userPreferencesProvider.select((s) => s.layoutMode));
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     return SafeArea(
         bottom: false,
@@ -44,9 +46,11 @@ class HomePage extends HookConsumerWidget {
                   title: DefaultTextStyle(
                     style: TextStyle(
                       fontFamily: "Cookie",
-                      fontSize: 30,
+                      fontSize: 28,
                       letterSpacing: 1.8,
-                      color: theme.colorScheme.foreground,
+                      color: SpotubePlusTheme.accentFor(
+                        theme.colorScheme.brightness == Brightness.dark,
+                      ),
                     ),
                     child: const Text("Spotube"),
                   ),
@@ -54,19 +58,19 @@ class HomePage extends HookConsumerWidget {
                   foregroundColor: theme.colorScheme.foreground,
                   actions: [
                     const ConnectDeviceButton(),
-                    const Gap(10),
+                    Gap(SpotubePlusTheme.tileGap * spacingScale),
                     IconButton.ghost(
                       icon: const Icon(SpotubeIcons.settings, size: 20),
                       onPressed: () {
                         context.navigateTo(const SettingsRoute());
                       },
                     ),
-                    const Gap(10),
+                    Gap(SpotubePlusTheme.tileGap * spacingScale),
                   ],
                 )
               else if (kIsMacOS)
-                const SliverGap(10),
-              const SliverGap(10),
+                SliverGap(SpotubePlusTheme.sectionGap * spacingScale),
+              SliverGap(SpotubePlusTheme.tileGap * spacingScale),
               SliverList.builder(
                 itemCount: 3,
                 itemBuilder: (context, index) {

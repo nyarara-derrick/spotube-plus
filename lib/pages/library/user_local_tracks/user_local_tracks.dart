@@ -7,6 +7,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/modules/library/local_folder/local_folder_item.dart';
 import 'package:spotube/extensions/constrains.dart';
 import 'package:spotube/extensions/context.dart';
@@ -35,6 +36,8 @@ class UserLocalLibraryPage extends HookConsumerWidget {
     final cacheDir = useFuture(UserPreferencesNotifier.getMusicCacheDir());
     final preferencesNotifier = ref.watch(userPreferencesProvider.notifier);
     final preferences = ref.watch(userPreferencesProvider);
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final addLocalLibraryLocation = useCallback(() async {
       if (kIsMobile || kIsMacOS) {
@@ -83,14 +86,14 @@ class UserLocalLibraryPage extends HookConsumerWidget {
                   Expanded(
                     child: GridView.builder(
                       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 200,
+                        maxCrossAxisExtent: 200 * densityScale,
                         mainAxisExtent: constrains.isXs
-                            ? 230 * context.theme.scaling
+                            ? 230 * context.theme.scaling * densityScale
                             : constrains.mdAndDown
-                                ? 280 * context.theme.scaling
-                                : 250 * context.theme.scaling,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
+                                ? 280 * context.theme.scaling * densityScale
+                                : 250 * context.theme.scaling * densityScale,
+                        crossAxisSpacing: 10 * spacingScale,
+                        mainAxisSpacing: 10 * spacingScale,
                       ),
                       itemCount: locations.length,
                       itemBuilder: (context, index) {

@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:spotube/collections/routes.gr.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/collections/spotube_icons.dart';
 import 'package:spotube/components/hover_builder.dart';
 import 'package:spotube/components/image/universal_image.dart';
@@ -67,6 +68,8 @@ class TrackTile extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final theme = Theme.of(context);
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final isBlackListed = ref.watch(isBlacklistedProvider(track));
 
@@ -125,8 +128,20 @@ class TrackTile extends HookConsumerWidget {
                     ? ButtonVariance.destructive
                     : ButtonVariance.ghost)
                 .copyWith(
-              padding: (context, states, value) =>
-                  const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
+              padding: (context, states, value) => EdgeInsets.symmetric(
+                vertical: 8 * spacingScale,
+                horizontal: 0,
+              ),
+              decoration: (context, states, value) {
+                final decoration = (isBlackListed
+                        ? ButtonVariance.destructive
+                        : ButtonVariance.ghost)
+                    .decoration(context, states) as BoxDecoration;
+                return decoration.copyWith(
+                  borderRadius:
+                      BorderRadius.circular(SpotubePlusTheme.cardRadius),
+                );
+              },
             ),
             leading: Row(
               mainAxisSize: MainAxisSize.min,
@@ -147,7 +162,7 @@ class TrackTile extends HookConsumerWidget {
                   secondChild: constrains.smAndDown
                       ? const SizedBox(width: 16)
                       : SizedBox(
-                          width: 50,
+                          width: 50 * densityScale,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
                             child: Text(
@@ -162,10 +177,12 @@ class TrackTile extends HookConsumerWidget {
                 Stack(
                   children: [
                     Container(
-                      height: 40,
-                      width: 40,
+                      height: 40 * densityScale,
+                      width: 40 * densityScale,
                       decoration: BoxDecoration(
-                        borderRadius: theme.borderRadiusMd,
+                        borderRadius: BorderRadius.circular(
+                          SpotubePlusTheme.mediaRadius,
+                        ),
                         image: DecorationImage(
                           fit: BoxFit.cover,
                           image: imageProvider,
@@ -233,36 +250,36 @@ class TrackTile extends HookConsumerWidget {
                   child: AbsorbPointer(
                     absorbing: selectionMode,
                     child: switch (track) {
-                    SpotubeLocalTrackObject() => Text(
-                        track.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    _ => Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                child: Button(
-                style: ButtonVariance.link.copyWith(
-                padding: (context, states, value) =>
-                  EdgeInsets.zero,
-                ),
-                onPressed: effectiveSelection
-                  ? null
-                  : () {
-                    context
-                      .navigateTo(TrackRoute(trackId: track.id));
-                  },
-                              child: Text(
-                                track.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                      SpotubeLocalTrackObject() => Text(
+                          track.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      _ => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Button(
+                                style: ButtonVariance.link.copyWith(
+                                  padding: (context, states, value) =>
+                                      EdgeInsets.zero,
+                                ),
+                                onPressed: effectiveSelection
+                                    ? null
+                                    : () {
+                                        context.navigateTo(
+                                            TrackRoute(trackId: track.id));
+                                      },
+                                child: Text(
+                                  track.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                  },
+                          ],
+                        ),
+                    },
                   ),
                 ),
                 if (constrains.mdAndUp) ...[
@@ -294,14 +311,14 @@ class TrackTile extends HookConsumerWidget {
             ),
             subtitle: Align(
               alignment: Alignment.centerLeft,
-                    child: track is SpotubeLocalTrackObject
+              child: track is SpotubeLocalTrackObject
                   ? Text(
                       track.artists.asString(),
                     )
                   : ClipRect(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxHeight: 40),
-                          child: AbsorbPointer(
+                        child: AbsorbPointer(
                           absorbing: effectiveSelection,
                           child: ArtistLink(
                             artists: track.artists,

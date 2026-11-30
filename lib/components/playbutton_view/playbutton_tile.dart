@@ -1,6 +1,7 @@
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/image/universal_image.dart';
 import 'package:spotube/extensions/context.dart';
 import 'package:spotube/extensions/string.dart';
@@ -38,7 +39,9 @@ class PlaybuttonTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cleanDescription = description?.unescapeHtml().cleanHtml() ?? "";
-    final scale = context.theme.scaling;
+    final scale =
+        context.theme.scaling * SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     return Button(
       leading: imageUrl != null
@@ -46,7 +49,9 @@ class PlaybuttonTile extends StatelessWidget {
               width: 50 * scale,
               height: 50 * scale,
               decoration: BoxDecoration(
-                borderRadius: context.theme.borderRadiusMd,
+                borderRadius: BorderRadius.circular(
+                  SpotubePlusTheme.mediaRadius,
+                ),
                 image: DecorationImage(
                   image: UniversalImage.imageProvider(imageUrl!),
                   fit: BoxFit.cover,
@@ -57,7 +62,9 @@ class PlaybuttonTile extends StatelessWidget {
               width: 50 * scale,
               height: 50 * scale,
               child: ClipRRect(
-                borderRadius: context.theme.borderRadiusMd,
+                borderRadius: BorderRadius.circular(
+                  SpotubePlusTheme.mediaRadius,
+                ),
                 child: image,
               ),
             ),
@@ -71,14 +78,15 @@ class PlaybuttonTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Tooltip(
-            tooltip: TooltipContainer(child: Text(context.l10n.add_to_queue)).call,
+            tooltip:
+                TooltipContainer(child: Text(context.l10n.add_to_queue)).call,
             child: IconButton.outline(
               icon: const Icon(SpotubeIcons.queueAdd),
               onPressed: onAddToQueuePressed,
               enabled: !isLoading,
             ),
           ),
-          const Gap(8),
+          Gap(SpotubePlusTheme.tileGap * spacingScale),
           Tooltip(
             tooltip: TooltipContainer(child: Text(context.l10n.play)).call,
             child: IconButton.secondary(
@@ -101,13 +109,23 @@ class PlaybuttonTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.theme.typography.bold.copyWith(
+              color: context.theme.colorScheme.foreground,
+            ),
+          ),
           if (cleanDescription.isNotEmpty)
             Text(
-              description!,
+              cleanDescription,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-            ).xSmall().muted(),
+              style: context.theme.typography.xSmall.copyWith(
+                color: context.theme.colorScheme.mutedForeground,
+              ),
+            ),
         ],
       ),
     );

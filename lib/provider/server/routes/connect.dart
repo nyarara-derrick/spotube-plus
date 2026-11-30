@@ -218,7 +218,15 @@ class ServerConnectRoutes {
                 });
 
                 event.onRemoveTrack((event) async {
-                  await audioPlayerNotifier.removeTrack(event.data);
+                  final matchingItems = audioPlayerNotifier.state.queueItems
+                      .where((item) => item.identityKey == event.data);
+                  final item =
+                      matchingItems.isEmpty ? null : matchingItems.first;
+                  if (item != null && item.podcastEpisode != null) {
+                    await audioPlayerNotifier.removeQueueItem(item.identityKey);
+                  } else {
+                    await audioPlayerNotifier.removeTrack(event.data);
+                  }
                 });
 
                 event.onReorder((event) async {

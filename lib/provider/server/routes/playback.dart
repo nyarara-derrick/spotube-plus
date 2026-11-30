@@ -57,8 +57,10 @@ class ServerPlaybackRoutes {
     Request request,
     String trackId,
   ) async {
-    final track =
-        playlist.tracks.firstWhere((element) => element.id == trackId);
+    final track = playlist.queueItems
+        .map((item) => item.musicTrack)
+        .whereType<SpotubeTrackObject>()
+        .firstWhere((element) => element.id == trackId);
 
     final activeSourcedTrack =
         await ref.read(activeTrackSourcesProvider.future);
@@ -67,11 +69,14 @@ class ServerPlaybackRoutes {
         .firstWhere((e) => e.uri == request.requestedUri.toString());
     final spotubeMedia =
         media is SpotubeMedia ? media : SpotubeMedia.media(media);
+    final mediaTrack = spotubeMedia.track;
+    if (mediaTrack is! SpotubeFullTrackObject) {
+      return null;
+    }
     final sourcedTrack = activeSourcedTrack?.track.id == track.id
         ? activeSourcedTrack?.source
         : await ref.read(
-            sourcedTrackProvider(spotubeMedia.track as SpotubeFullTrackObject)
-                .future,
+            sourcedTrackProvider(mediaTrack).future,
           );
 
     return sourcedTrack;

@@ -102,7 +102,7 @@ class TrackOptionsActions {
 
     bool replaceQueue = false;
 
-    if (context.mounted && playlist.tracks.isNotEmpty) {
+    if (context.mounted && playlist.queueItems.isNotEmpty) {
       replaceQueue = await showPromptDialog(
         context: context,
         title: context.l10n.how_to_start_radio,
@@ -112,7 +112,7 @@ class TrackOptionsActions {
       );
     }
 
-    if (replaceQueue || playlist.tracks.isEmpty) {
+    if (replaceQueue || playlist.queueItems.isEmpty) {
       await playback.stop();
       await playback.load([track], autoPlay: true);
 
@@ -125,7 +125,9 @@ class TrackOptionsActions {
     await playback.addTracks(
       tracks.toList()
         ..removeWhere((e) {
-          final isDuplicate = playlist.tracks.any((t) => t.id == e.id);
+          final isDuplicate = playlist.queueItems.any(
+            (item) => item.musicTrack?.id == e.id,
+          );
           return e.id == track.id || isDuplicate;
         }),
     );

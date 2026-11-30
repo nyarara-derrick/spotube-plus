@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show ListTileTheme, ListTileThemeData;
 import 'package:shadcn_flutter/shadcn_flutter.dart' hide Theme, ThemeData;
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 
 class SectionCardWithHeading extends StatelessWidget {
   final String heading;
@@ -13,6 +14,7 @@ class SectionCardWithHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
     return ListTileTheme(
       data: ListTileThemeData(
         shape: RoundedRectangleBorder(
@@ -41,12 +43,12 @@ class SectionCardWithHeading extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: EdgeInsets.all(8.0 * spacingScale),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children,
-            ).gap(8.0),
+            ).gap(8.0 * spacingScale),
           ),
         ],
       ),

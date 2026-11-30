@@ -20,6 +20,7 @@ import 'package:spotube/collections/env.dart';
 import 'package:spotube/collections/http-override.dart';
 import 'package:spotube/collections/intents.dart';
 import 'package:spotube/collections/routes.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/hooks/configurators/use_close_behavior.dart';
 import 'package:spotube/hooks/configurators/use_deep_linking.dart';
 import 'package:spotube/hooks/configurators/use_disable_battery_optimizations.dart';
@@ -146,6 +147,8 @@ class Spotube extends HookConsumerWidget {
     final locale = ref.watch(userPreferencesProvider.select((s) => s.locale));
     final accentMaterialColor =
         ref.watch(userPreferencesProvider.select((s) => s.accentColorScheme));
+    final interfaceDensity =
+        ref.watch(userPreferencesProvider.select((s) => s.interfaceDensity));
     final router = useMemoized(() => AppRouter(ref), []);
     final hasTouchSupport = useHasTouch();
 
@@ -191,7 +194,7 @@ class Spotube extends HookConsumerWidget {
       ],
       routerConfig: router.config(),
       debugShowCheckedModeBanner: false,
-      title: 'Spotube',
+      title: 'Spotube Plus',
       builder: (context, child) {
         child = ScrollConfiguration(
           behavior: ScrollConfiguration.of(context).copyWith(
@@ -213,26 +216,33 @@ class Spotube extends HookConsumerWidget {
           );
         }
 
-        return child;
+        return SpotubePlusDensityScope(
+          density: interfaceDensity,
+          child: child,
+        );
       },
       scaling: const AdaptiveScaling(1),
       theme: ThemeData(
-        radius: .5,
+        radius: .8,
         iconTheme: const IconThemeProperties(),
-        colorScheme:
-            colorSchemeMap[accentMaterialColor.name]?.call(ThemeMode.light) ??
-                LegacyColorSchemes.lightSlate(),
-        surfaceOpacity: .8,
-        surfaceBlur: 10,
+        colorScheme: SpotubePlusTheme.lightColorScheme(
+          colorSchemeMap[accentMaterialColor.name.toLowerCase()]
+                  ?.call(ThemeMode.light) ??
+              LegacyColorSchemes.lightSlate(),
+        ),
+        surfaceOpacity: .88,
+        surfaceBlur: 14,
       ),
       darkTheme: ThemeData(
-        radius: .5,
+        radius: .8,
         iconTheme: const IconThemeProperties(),
-        colorScheme:
-            colorSchemeMap[accentMaterialColor.name]?.call(ThemeMode.dark) ??
-                LegacyColorSchemes.darkSlate(),
-        surfaceOpacity: .8,
-        surfaceBlur: 10,
+        colorScheme: SpotubePlusTheme.darkColorScheme(
+          colorSchemeMap[accentMaterialColor.name.toLowerCase()]
+                  ?.call(ThemeMode.dark) ??
+              LegacyColorSchemes.darkSlate(),
+        ),
+        surfaceOpacity: .88,
+        surfaceBlur: 14,
       ),
       materialTheme: material.ThemeData(
         brightness: switch (themeMode) {

@@ -3,6 +3,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotube/collections/env.dart';
 import 'package:spotube/models/metadata/metadata.dart';
+import 'package:spotube/models/playback/playback_queue_item.dart';
 import 'package:spotube/provider/audio_player/audio_player.dart';
 import 'package:spotube/services/audio_player/audio_player.dart';
 import 'package:spotube/services/audio_services/mobile_audio_service.dart';
@@ -46,16 +47,23 @@ class AudioServices with WidgetsBindingObserver {
   }
 
   Future<void> addTrack(SpotubeTrackObject track) async {
-    await smtc?.addTrack(track);
+    await addQueueItem(MusicQueueItem(track));
+  }
+
+  Future<void> addQueueItem(PlaybackQueueItem item) async {
+    final musicTrack = item.musicTrack;
+    if (musicTrack != null) {
+      await smtc?.addTrack(musicTrack);
+    } else {
+      await smtc?.addPodcastItem(item);
+    }
     mobile?.addItem(MediaItem(
-      id: track.id,
-      album: track.album.name,
-      title: track.name,
-      artist: track.artists.asString(),
-      duration: Duration(milliseconds: track.durationMs),
-      artUri: (track.album.images).asUri(
-        placeholder: ImagePlaceholder.albumArt,
-      ),
+      id: item.identityKey,
+      album: item.subtitle,
+      title: item.title,
+      artist: item.subtitle,
+      duration: item.itemDuration,
+      artUri: item.artworkUrl,
       playable: true,
     ));
   }

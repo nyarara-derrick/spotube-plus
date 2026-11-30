@@ -939,6 +939,36 @@ abstract class AppLocalizations {
   /// **'Accent Color'**
   String get accent_color;
 
+  /// No description provided for @spotube_plus_brand_identity.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotube Plus · Midnight Green'**
+  String get spotube_plus_brand_identity;
+
+  /// No description provided for @spotube_plus_brand_identity_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald remains the brand accent for navigation.'**
+  String get spotube_plus_brand_identity_description;
+
+  /// No description provided for @interface_density.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface Density'**
+  String get interface_density;
+
+  /// No description provided for @interface_density_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the spacing and size of cards and lists.'**
+  String get interface_density_description;
+
+  /// No description provided for @comfortable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get comfortable;
+
   /// No description provided for @sync_album_color.
   ///
   /// In en, this message translates to:

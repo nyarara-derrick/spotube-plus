@@ -4,6 +4,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/playbutton_view/playbutton_card.dart';
 import 'package:spotube/components/playbutton_view/playbutton_tile.dart';
 import 'package:spotube/components/waypoint.dart';
@@ -57,6 +58,8 @@ class PlaybuttonView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = context.theme.scaling;
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     return SliverLayoutBuilder(
       builder: (context, constrains) => HookBuilder(builder: (context) {
@@ -88,7 +91,7 @@ class PlaybuttonView extends StatelessWidget {
                     },
                     child: const Icon(SpotubeIcons.grid),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: SpotubePlusTheme.tileGap * spacingScale),
                   Toggle(
                     value: !isGrid.value,
                     style:
@@ -102,7 +105,7 @@ class PlaybuttonView extends StatelessWidget {
                 ],
               ),
             ),
-            const SliverGap(10),
+            SliverGap(SpotubePlusTheme.tileGap * spacingScale),
             // Toggle between grid and list view
             switch ((isGrid.value, isLoading)) {
               (true, _) => !isLoading && itemCount == 0
@@ -129,10 +132,12 @@ class PlaybuttonView extends StatelessWidget {
                   : SliverGrid.builder(
                       itemCount: isLoading ? 6 : itemCount + 1,
                       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 150 * scale,
-                        mainAxisExtent: 225 * scale,
-                        crossAxisSpacing: 12 * scale,
-                        mainAxisSpacing: 12 * scale,
+                        maxCrossAxisExtent: 150 * scale * densityScale,
+                        mainAxisExtent: 225 * scale * densityScale,
+                        crossAxisSpacing:
+                            SpotubePlusTheme.gridGap * scale * spacingScale,
+                        mainAxisSpacing:
+                            SpotubePlusTheme.gridGap * scale * spacingScale,
                       ),
                       itemBuilder: (context, index) {
                         if (isLoading) {

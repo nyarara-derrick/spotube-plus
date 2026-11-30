@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:shadcn_flutter/shadcn_flutter_extension.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/components/heart_button/heart_button.dart';
 import 'package:spotube/components/image/universal_image.dart';
 import 'package:spotube/components/track_presentation/presentation_props.dart';
@@ -21,6 +22,8 @@ class TrackPresentationTopSection extends HookConsumerWidget {
     final mediaQuery = MediaQuery.sizeOf(context);
     final options = TrackPresentationOptions.of(context);
     final scale = context.theme.scaling;
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
     final isUserPlaylist = useIsUserPlaylist(ref, options.collectionId);
 
     final decorationImage = DecorationImage(
@@ -28,13 +31,14 @@ class TrackPresentationTopSection extends HookConsumerWidget {
       fit: BoxFit.cover,
     );
 
-    final imageDimension = mediaQuery.mdAndUp ? 200 : 120;
+    final imageDimension = (mediaQuery.mdAndUp ? 200 : 120) * densityScale;
 
     final (:isLoading, :isActive, :onPlay, :onShuffle, :onAddToQueue) =
         useActionCallbacks(ref);
 
-    final playbackActions = Row(
-      spacing: 8 * scale,
+    final playbackActions = Wrap(
+      spacing: SpotubePlusTheme.tileGap * scale * spacingScale,
+      runSpacing: SpotubePlusTheme.tileGap * scale * spacingScale,
       children: [
         Tooltip(
           tooltip: TooltipContainer(
@@ -85,8 +89,9 @@ class TrackPresentationTopSection extends HookConsumerWidget {
       ],
     );
 
-    final additionalActions = Row(
-      spacing: 8 * scale,
+    final additionalActions = Wrap(
+      spacing: SpotubePlusTheme.tileGap * scale * spacingScale,
+      runSpacing: SpotubePlusTheme.tileGap * scale * spacingScale,
       children: [
         if (isUserPlaylist)
           IconButton.outline(
@@ -149,30 +154,36 @@ class TrackPresentationTopSection extends HookConsumerWidget {
 
     return SliverMainAxisGroup(
       slivers: [
-        if (mediaQuery.mdAndUp) SliverGap(16 * scale),
+        if (mediaQuery.mdAndUp) SliverGap(16 * scale * spacingScale),
         SliverPadding(
           padding: EdgeInsets.symmetric(
-            horizontal: (mediaQuery.mdAndUp ? 16 : 8.0) * scale,
+            horizontal: (mediaQuery.mdAndUp ? 16 : 8.0) * scale * spacingScale,
           ),
           sliver: SliverList.list(
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
                   image: decorationImage,
-                  borderRadius: BorderRadius.circular(45),
+                  borderRadius: BorderRadius.circular(
+                    SpotubePlusTheme.cardRadius,
+                  ),
                 ),
                 child: OutlinedContainer(
                   surfaceOpacity: context.theme.surfaceOpacity,
                   surfaceBlur: context.theme.surfaceBlur,
-                  padding: EdgeInsets.all(24 * scale),
-                  borderRadius: BorderRadius.circular(22 * scale),
-                  borderWidth: 2,
+                  padding: EdgeInsets.all(
+                    SpotubePlusTheme.sectionGap * scale * spacingScale,
+                  ),
+                  borderRadius:
+                      BorderRadius.circular(SpotubePlusTheme.cardRadius),
+                  borderWidth: 1,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 16 * scale,
+                    spacing: SpotubePlusTheme.sectionGap * scale * spacingScale,
                     children: [
                       Row(
-                        spacing: 16 * scale,
+                        spacing:
+                            SpotubePlusTheme.sectionGap * scale * spacingScale,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -180,7 +191,9 @@ class TrackPresentationTopSection extends HookConsumerWidget {
                             height: imageDimension * scale,
                             width: imageDimension * scale,
                             decoration: BoxDecoration(
-                              borderRadius: context.theme.borderRadiusXl,
+                              borderRadius: BorderRadius.circular(
+                                SpotubePlusTheme.mediaRadius,
+                              ),
                               image: decorationImage,
                             ),
                           ),
@@ -193,7 +206,9 @@ class TrackPresentationTopSection extends HookConsumerWidget {
                                   options.title,
                                   maxLines: 2,
                                   minFontSize: 16,
-                                  style: context.theme.typography.h3,
+                                  style: context.theme.typography.h3.copyWith(
+                                    color: context.theme.colorScheme.foreground,
+                                  ),
                                 ),
                                 if (options.description != null)
                                   AutoSizeText(
@@ -202,19 +217,23 @@ class TrackPresentationTopSection extends HookConsumerWidget {
                                     minFontSize: 14,
                                     maxFontSize: 18,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
+                                    style: context.theme.typography.normal
+                                        .copyWith(
                                       color: context
                                           .theme.colorScheme.mutedForeground,
-                                      fontSize: 18,
                                     ),
                                   ),
-                                const Gap(16),
+                                Gap(
+                                  SpotubePlusTheme.sectionGap * spacingScale,
+                                ),
                                 Flex(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   direction: mediaQuery.smAndUp
                                       ? Axis.horizontal
                                       : Axis.vertical,
-                                  spacing: 8 * scale,
+                                  spacing: SpotubePlusTheme.tileGap *
+                                      scale *
+                                      spacingScale,
                                   children: [
                                     if (options.owner != null)
                                       OutlineBadge(
@@ -239,7 +258,9 @@ class TrackPresentationTopSection extends HookConsumerWidget {
                                   ],
                                 ),
                                 if (mediaQuery.mdAndUp) ...[
-                                  const Gap(16),
+                                  Gap(
+                                    SpotubePlusTheme.sectionGap * spacingScale,
+                                  ),
                                   playbackActions
                                 ],
                               ],

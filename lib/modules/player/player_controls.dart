@@ -6,8 +6,8 @@ import 'package:palette_generator/palette_generator.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/collections/intents.dart';
-import 'package:spotube/extensions/constrains.dart';
 import 'package:spotube/extensions/context.dart';
 import 'package:spotube/extensions/duration.dart';
 import 'package:spotube/modules/player/use_progress.dart';
@@ -48,6 +48,7 @@ class PlayerControls extends HookConsumerWidget {
     final playing =
         useStream(audioPlayer.playingStream).data ?? audioPlayer.isPlaying;
     final theme = Theme.of(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final buttonSize =
         kIsMobile ? const ButtonSize(1.5) : const ButtonSize(1.2);
@@ -70,8 +71,6 @@ class PlayerControls extends HookConsumerWidget {
               if (!compact)
                 HookBuilder(
                   builder: (context) {
-                    final mediaQuery = MediaQuery.sizeOf(context);
-
                     final (
                       :bufferProgress,
                       :duration,
@@ -88,53 +87,64 @@ class PlayerControls extends HookConsumerWidget {
                       return null;
                     }, [progressStatic]);
 
-                    return Column(
-                      children: [
-                        Tooltip(
-                          tooltip: TooltipContainer(
-                            child: Text(context.l10n.slide_to_seek),
-                          ).call,
-                          child: SizedBox(
-                            width: mediaQuery.xlAndUp ? 600 : 500,
-                            child: Slider(
-                              hintValue: SliderValue.single(bufferProgress),
-                              value:
-                                  SliderValue.single(progress.value.toDouble()),
-                              onChanged: isFetchingActiveTrack
-                                  ? null
-                                  : (v) {
-                                      progress.value = v.value;
-                                    },
-                              onChangeEnd: (value) async {
-                                await audioPlayer.seek(
-                                  Duration(
-                                    seconds: (value.value * duration.inSeconds)
-                                        .toInt(),
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final sliderWidth = constraints.maxWidth.isFinite
+                            ? constraints.maxWidth.clamp(0.0, 600.0).toDouble()
+                            : 600.0;
+                        return Column(
+                          children: [
+                            Tooltip(
+                              tooltip: TooltipContainer(
+                                child: Text(context.l10n.slide_to_seek),
+                              ).call,
+                              child: SizedBox(
+                                width: sliderWidth,
+                                child: Slider(
+                                  hintValue: SliderValue.single(bufferProgress),
+                                  value: SliderValue.single(
+                                    progress.value.toDouble(),
                                   ),
-                                );
-                              },
+                                  onChanged: isFetchingActiveTrack
+                                      ? null
+                                      : (v) {
+                                          progress.value = v.value;
+                                        },
+                                  onChangeEnd: (value) async {
+                                    await audioPlayer.seek(
+                                      Duration(
+                                        seconds:
+                                            (value.value * duration.inSeconds)
+                                                .toInt(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                position.toHumanReadableString(),
-                                style: theme.typography.xSmall,
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal:
+                                    SpotubePlusTheme.tileGap * spacingScale,
                               ),
-                              Text(
-                                duration.toHumanReadableString(),
-                                style: theme.typography.xSmall,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    position.toHumanReadableString(),
+                                    style: theme.typography.xSmall,
+                                  ),
+                                  Text(
+                                    duration.toHumanReadableString(),
+                                    style: theme.typography.xSmall,
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
-                      ],
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),

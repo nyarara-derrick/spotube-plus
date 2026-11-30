@@ -4,6 +4,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import 'package:spotube/collections/intents.dart';
 import 'package:spotube/collections/spotube_icons.dart';
+import 'package:spotube/collections/spotube_plus_theme.dart';
 import 'package:spotube/modules/player/player_track_details.dart';
 import 'package:spotube/modules/root/spotube_navigation_bar.dart';
 import 'package:spotube/provider/audio_player/audio_player.dart';
@@ -20,13 +21,15 @@ class PlayerOverlayCollapsedSection extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final playlist = ref.watch(audioPlayerProvider);
-    final canShow = playlist.activeTrack != null;
+    final canShow = playlist.activeQueueItem != null;
 
     final isFetchingActiveTrack = ref.watch(queryingTrackInfoProvider);
     final playing =
         useStream(audioPlayer.playingStream).data ?? audioPlayer.isPlaying;
 
     final theme = Theme.of(context);
+    final densityScale = SpotubePlusDensityScope.cardScaleOf(context);
+    final spacingScale = SpotubePlusDensityScope.spacingScaleOf(context);
 
     final shouldShow = useState(true);
 
@@ -38,12 +41,15 @@ class PlayerOverlayCollapsedSection extends HookConsumerWidget {
       duration: const Duration(milliseconds: 250),
       child: canShow && shouldShow.value
           ? Padding(
-              padding: const EdgeInsets.all(5),
+              padding: EdgeInsets.all(
+                SpotubePlusTheme.tileGap * spacingScale / 2,
+              ),
               child: SurfaceCard(
                 surfaceBlur: theme.surfaceBlur,
                 surfaceOpacity: theme.surfaceOpacity,
                 padding: EdgeInsets.zero,
-                borderRadius: theme.borderRadiusLg,
+                borderRadius:
+                    BorderRadius.circular(SpotubePlusTheme.cardRadius),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -101,7 +107,7 @@ class PlayerOverlayCollapsedSection extends HookConsumerWidget {
                                     ? null
                                     : audioPlayer.skipToNext,
                               ),
-                              const Gap(5),
+                              Gap(SpotubePlusTheme.tileGap * densityScale),
                             ],
                           ),
                         ],
