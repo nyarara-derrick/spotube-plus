@@ -59,16 +59,16 @@ class PodcastShow {
       fallback: feedUrl?.toString(),
     );
 
-    if (title == null || author == null || feedUrl == null || id == null) {
+    if (title == null || feedUrl == null || id == null) {
       throw const PodcastCatalogFormatException(
-        'Podcast catalog result is missing a title, author, id, or valid feed URL.',
+        'Podcast catalog result is missing a title, id, or valid feed URL.',
       );
     }
 
     return PodcastShow(
       id: id,
       title: title,
-      author: author,
+      author: author?.trim().isNotEmpty == true ? author! : 'Unknown author',
       feedUrl: feedUrl,
       artworkUrl: _validHttpUri(
         _firstString(

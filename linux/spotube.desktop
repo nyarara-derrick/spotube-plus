@@ -1,9 +1,12 @@
 [Desktop Entry]
-Type=Application
 Name=Spotube
-Exec=/usr/bin/spotube
+GenericName=Music Streaming Application
+Comment=A music streaming app combining the power of music metadata providers and YouTube
+Exec=/usr/bin/spotube %U
 Icon=/usr/share/icons/spotube/spotube-logo.png
-Comment=A music streaming app combining the power of music metadata providers & YouTube
 Terminal=false
-Categories=Audio;Music;Player;AudioVideo;
-# MimeType=x-scheme-handler/spotify;
+Type=Application
+Categories=AudioVideo;Audio;Music;Player;
+Keywords=Music;Audio;Player;Streaming;YouTube;
+StartupNotify=true
+StartupWMClass=spotube

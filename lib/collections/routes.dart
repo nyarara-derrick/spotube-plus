@@ -72,6 +72,14 @@ class AppRouter extends RootStackRouter {
                   path: "downloads",
                   page: UserDownloadsRoute.page,
                 ),
+                AutoRoute(
+                  path: "podcasts",
+                  page: PodcastDiscoveryRoute.page,
+                ),
+                AutoRoute(
+                  path: "podcast-details",
+                  page: PodcastDetailsRoute.page,
+                ),
               ],
             ),
             AutoRoute(

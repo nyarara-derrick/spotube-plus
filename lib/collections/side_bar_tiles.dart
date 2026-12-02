@@ -80,6 +80,13 @@ List<SideBarTiles> getSidebarLibraryTileList(AppLocalizations l10n) => [
         route: const UserLocalLibraryRoute(),
         icon: SpotubeIcons.device,
       ),
+      SideBarTiles(
+        id: "podcasts",
+        pathPrefix: "/library/podcasts",
+        title: "Podcasts",
+        route: const UserPodcastsRoute(),
+        icon: SpotubeIcons.music,
+      ),
     ];
 
 List<SideBarTiles> getNavbarTileList(AppLocalizations l10n) => [
